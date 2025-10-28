@@ -482,6 +482,15 @@ async def get_maintenance_operations():
 
 @api_router.post("/vehicles", response_model=Vehicle)
 async def create_vehicle(vehicle_data: VehicleCreate, user_id: str = Depends(get_current_user)):
+    # Check if license plate already exists for this user
+    if vehicle_data.license_plate:
+        existing_vehicle = await db.vehicles.find_one({
+            "user_id": user_id,
+            "license_plate": vehicle_data.license_plate
+        })
+        if existing_vehicle:
+            raise HTTPException(status_code=400, detail="Plaka Daha Önceden Eklenmiş.")
+    
     vehicle = Vehicle(
         user_id=user_id,
         **vehicle_data.model_dump()
