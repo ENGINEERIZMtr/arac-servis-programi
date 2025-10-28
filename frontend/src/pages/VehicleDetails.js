@@ -137,6 +137,7 @@ const VehicleDetails = ({ onLogout }) => {
     setNewMaintenance({
       km_at_maintenance: record.km_at_maintenance,
       labor_cost: record.labor_cost,
+      performed_by: record.performed_by || '',
       notes: record.notes || '',
     });
     setShowEditMaintenance(true);
