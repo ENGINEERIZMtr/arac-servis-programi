@@ -80,13 +80,14 @@ const PublicVehicle = () => {
         <div className="mb-8">
           <a href="tel:+905392486466">
             <Button
-              className="w-full bg-orange-500 hover:bg-orange-600 text-white py-6 text-lg"
+              className="w-full bg-orange-500 hover:bg-orange-600 text-white py-6 text-lg font-bold"
               data-testid="call-service-button"
             >
               <Phone className="w-5 h-5 mr-2" />
-              Servisi Ara: +90 539 248 64 66
+              SERVISI ARA TUNCER OTO
             </Button>
           </a>
+          <p className="text-center text-slate-400 text-sm mt-2">+90 539 248 64 66</p>
         </div>
 
         {/* Maintenance Records */}
