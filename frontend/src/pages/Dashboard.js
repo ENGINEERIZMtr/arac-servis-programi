@@ -146,6 +146,7 @@ const Dashboard = ({ onLogout }) => {
         vehicle_type: '',
         engine_no: '',
         chassis_no: '',
+        service_name: '',
         current_km: 0,
       });
       fetchVehicles();
