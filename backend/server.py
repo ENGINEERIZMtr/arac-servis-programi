@@ -281,6 +281,7 @@ class MaintenanceRecord(BaseModel):
     km_at_maintenance: int
     operations: List[str] = []
     labor_cost: float = 0.0
+    performed_by: str  # Bakım ve Kontrolü Sağlayan Kişi (zorunlu)
     notes: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
@@ -290,6 +291,7 @@ class MaintenanceCreate(BaseModel):
     km_at_maintenance: int
     operations: List[str] = []
     labor_cost: float = 0.0
+    performed_by: str  # Bakım ve Kontrolü Sağlayan Kişi (zorunlu)
     notes: Optional[str] = None
 
 class MaintenanceUpdate(BaseModel):
@@ -297,6 +299,7 @@ class MaintenanceUpdate(BaseModel):
     km_at_maintenance: Optional[int] = None
     operations: Optional[List[str]] = None
     labor_cost: Optional[float] = None
+    performed_by: Optional[str] = None
     notes: Optional[str] = None
 
 class ReminderResponse(BaseModel):
