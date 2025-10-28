@@ -510,6 +510,20 @@ async def get_vehicles(user_id: str = Depends(get_current_user)):
             vehicle['created_at'] = datetime.fromisoformat(vehicle['created_at'])
     return vehicles
 
+@api_router.get("/vehicles/search/{license_plate}")
+async def search_vehicle_by_plate(license_plate: str, user_id: str = Depends(get_current_user)):
+    """Search vehicles by license plate"""
+    vehicles = await db.vehicles.find({
+        "user_id": user_id,
+        "license_plate": {"$regex": license_plate, "$options": "i"}
+    }, {"_id": 0}).to_list(1000)
+    
+    for vehicle in vehicles:
+        if isinstance(vehicle.get('created_at'), str):
+            vehicle['created_at'] = datetime.fromisoformat(vehicle['created_at'])
+    
+    return vehicles
+
 @api_router.get("/vehicles/{vehicle_id}", response_model=Vehicle)
 async def get_vehicle(vehicle_id: str, user_id: str = Depends(get_current_user)):
     vehicle = await db.vehicles.find_one({"id": vehicle_id, "user_id": user_id}, {"_id": 0})
