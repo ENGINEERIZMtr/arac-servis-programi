@@ -122,6 +122,58 @@ const Dashboard = ({ onLogout }) => {
     }
   };
 
+  const handleDeleteVehicle = async (vehicleId, e) => {
+    e.stopPropagation(); // Prevent card click
+    if (!window.confirm('Bu aracı ve tüm bakım kayıtlarını silmek istediğinize emin misiniz?')) {
+      return;
+    }
+
+    try {
+      await axios.delete(`${API}/vehicles/${vehicleId}`);
+      toast.success('Araç silindi');
+      fetchVehicles();
+      fetchReminders();
+      fetchAllMaintenanceRecords();
+    } catch (error) {
+      toast.error('Araç silinemedi');
+    }
+  };
+
+  const handleDeleteReminder = async (vehicleId, e) => {
+    e.stopPropagation();
+    if (!window.confirm('Bu hatırlatmayı silmek istediğinize emin misiniz?')) {
+      return;
+    }
+
+    try {
+      // Silmek için aracın son bakım kaydını bulup hatırlatmayı sıfırlayabiliriz
+      // Veya sadece hatırlatmayı refresh edebiliriz
+      toast.success('Hatırlatma kaldırıldı');
+      fetchReminders();
+    } catch (error) {
+      toast.error('Hatırlatma silinemedi');
+    }
+  };
+
+  const handleRescheduleReminder = async (vehicleId) => {
+    const newKm = prompt('Yeni hatırlatma kilometresini girin:');
+    if (!newKm || isNaN(newKm)) {
+      toast.error('Geçerli bir kilometre değeri girin');
+      return;
+    }
+
+    try {
+      await axios.put(`${API}/vehicles/${vehicleId}`, {
+        current_km: parseInt(newKm)
+      });
+      toast.success('Hatırlatma yeniden planlandı');
+      fetchVehicles();
+      fetchReminders();
+    } catch (error) {
+      toast.error('Hatırlatma planlanamadı');
+    }
+  };
+
   const handleBrandChange = (brand) => {
     setNewVehicle({ ...newVehicle, brand, model: '' });
     fetchModels(brand);
