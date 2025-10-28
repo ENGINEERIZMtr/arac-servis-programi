@@ -834,6 +834,89 @@ const Dashboard = ({ onLogout }) => {
         </Tabs>
       </main>
 
+      {/* Maintenance Detail Dialog */}
+      <Dialog open={showMaintenanceDetail} onOpenChange={setShowMaintenanceDetail}>
+        <DialogContent className="bg-slate-800 border-slate-700 text-white max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Bakım Geçmişi Detayı</DialogTitle>
+            {selectedVehicleDetails && (
+              <DialogDescription className="text-slate-400">
+                {selectedVehicleDetails.vehicle.brand} {selectedVehicleDetails.vehicle.model} •{' '}
+                {selectedVehicleDetails.vehicle.license_plate} •{' '}
+                {selectedVehicleDetails.records.length} bakım kaydı
+              </DialogDescription>
+            )}
+          </DialogHeader>
+          {selectedVehicleDetails && (
+            <div className="space-y-4">
+              {selectedVehicleDetails.records.map((record) => (
+                <Card key={record.id} className="card bg-slate-700/50">
+                  <CardHeader>
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <CardTitle className="text-white text-lg mb-2">
+                          {new Date(record.date).toLocaleDateString('tr-TR', {
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric',
+                          })}
+                        </CardTitle>
+                        <div className="flex items-center gap-2 text-slate-400">
+                          <span className="font-semibold">{record.km_at_maintenance.toLocaleString()} km</span>
+                          {record.labor_cost > 0 && (
+                            <>
+                              <span>•</span>
+                              <span className="text-orange-400">{record.labor_cost.toLocaleString()} ₺</span>
+                            </>
+                          )}
+                          {record.performed_by && (
+                            <>
+                              <span>•</span>
+                              <span className="text-blue-400">👤 {record.performed_by}</span>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    {record.operations && record.operations.length > 0 && (
+                      <div className="mb-3">
+                        <h4 className="text-sm font-semibold text-slate-400 mb-2">Yapılan İşlemler:</h4>
+                        <div className="flex flex-wrap gap-2">
+                          {record.operations.map((op, idx) => (
+                            <span
+                              key={idx}
+                              className="px-3 py-1 bg-orange-500/20 text-orange-300 rounded-full text-sm"
+                            >
+                              {op}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {record.notes && (
+                      <div className="mt-3 pt-3 border-t border-slate-700">
+                        <h4 className="text-sm font-semibold text-slate-400 mb-1">Notlar:</h4>
+                        <p className="text-slate-300 text-sm">{record.notes}</p>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+          <DialogFooter>
+            <Button
+              onClick={() => setShowMaintenanceDetail(false)}
+              className="bg-orange-500 hover:bg-orange-600"
+            >
+              Kapat
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {/* Add Vehicle Dialog */}
       <Dialog open={showAddVehicle} onOpenChange={setShowAddVehicle}>
         <DialogContent className="bg-slate-800 border-slate-700 text-white max-w-2xl max-h-[90vh] overflow-y-auto">
