@@ -162,6 +162,32 @@ const Dashboard = ({ onLogout }) => {
     allMaintenanceRecords.some(r => r.vehicle_id === v.id)
   );
 
+  // Categorize vehicles by brand and model
+  const categorizedVehicles = vehicles.reduce((acc, vehicle) => {
+    const key = `${vehicle.brand} ${vehicle.model}`;
+    if (!acc[key]) {
+      acc[key] = [];
+    }
+    acc[key].push(vehicle);
+    return acc;
+  }, {});
+
+  // Categorize maintenance records by vehicle
+  const categorizedMaintenance = {};
+  vehicles.forEach(vehicle => {
+    const key = `${vehicle.brand} ${vehicle.model}`;
+    const vehicleRecords = allMaintenanceRecords.filter(r => r.vehicle_id === vehicle.id);
+    if (vehicleRecords.length > 0) {
+      if (!categorizedMaintenance[key]) {
+        categorizedMaintenance[key] = [];
+      }
+      categorizedMaintenance[key].push({
+        vehicle,
+        records: vehicleRecords
+      });
+    }
+  });
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900" data-testid="dashboard">
       {/* Header */}
