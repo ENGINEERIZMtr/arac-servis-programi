@@ -246,6 +246,7 @@ class Vehicle(BaseModel):
     vehicle_type: Optional[str] = None
     engine_no: Optional[str] = None
     chassis_no: Optional[str] = None
+    service_name: Optional[str] = None
     current_km: int = 0
     qr_token: str = Field(default_factory=lambda: secrets.token_urlsafe(16))
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
@@ -258,6 +259,7 @@ class VehicleCreate(BaseModel):
     vehicle_type: Optional[str] = None
     engine_no: Optional[str] = None
     chassis_no: Optional[str] = None
+    service_name: Optional[str] = None
     current_km: int = 0
 
 class VehicleUpdate(BaseModel):
@@ -268,6 +270,7 @@ class VehicleUpdate(BaseModel):
     vehicle_type: Optional[str] = None
     engine_no: Optional[str] = None
     chassis_no: Optional[str] = None
+    service_name: Optional[str] = None
     current_km: Optional[int] = None
 
 class MaintenanceRecord(BaseModel):
