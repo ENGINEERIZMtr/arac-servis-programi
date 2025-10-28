@@ -271,68 +271,84 @@ const Dashboard = ({ onLogout }) => {
                 </CardContent>
               </Card>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {vehicles.map((vehicle) => {
-                  const reminder = reminders.find((r) => r.vehicle_id === vehicle.id);
-                  return (
-                    <Card
-                      key={vehicle.id}
-                      className="card cursor-pointer group"
-                      onClick={() => navigate(`/vehicle/${vehicle.id}`)}
-                      data-testid="vehicle-card"
-                    >
-                      <CardHeader>
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1">
-                            <CardTitle className="text-white text-xl mb-1">
-                              {vehicle.brand} {vehicle.model}
-                            </CardTitle>
-                            <CardDescription className="text-slate-400">
-                              {vehicle.year && `${vehicle.year} • `}
-                              {vehicle.vehicle_type && `${vehicle.vehicle_type} • `}
-                              {vehicle.license_plate || 'Plaka yok'}
-                            </CardDescription>
-                          </div>
-                          <div className="w-12 h-12 bg-orange-500/20 rounded-lg flex items-center justify-center">
-                            <Car className="w-6 h-6 text-orange-500" />
-                          </div>
-                        </div>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="space-y-3">
-                          <div className="flex justify-between items-center">
-                            <span className="text-slate-400">Mevcut KM</span>
-                            <span className="text-white font-semibold">
-                              {vehicle.current_km.toLocaleString()} km
-                            </span>
-                          </div>
-                          {reminder && (
-                            <div className="pt-3 border-t border-slate-700">
-                              <div className="flex items-center justify-between text-sm">
-                                <span className="text-slate-400">Sonraki Bakım</span>
-                                <span
-                                  className={`font-semibold ${
-                                    reminder.warning_level === 'urgent'
-                                      ? 'text-red-400'
-                                      : reminder.warning_level === 'warning'
-                                      ? 'text-yellow-400'
-                                      : 'text-green-400'
-                                  }`}
-                                >
-                                  {reminder.next_maintenance_km.toLocaleString()} km
-                                </span>
+              <div className="space-y-8">
+                {Object.entries(categorizedVehicles).map(([category, categoryVehicles]) => (
+                  <div key={category} className="space-y-4">
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="w-10 h-10 bg-orange-500/20 rounded-lg flex items-center justify-center">
+                        <Car className="w-5 h-5 text-orange-500" />
+                      </div>
+                      <div>
+                        <h3 className="text-xl font-bold text-white" style={{ fontFamily: 'Space Grotesk' }}>
+                          {category}
+                        </h3>
+                        <p className="text-sm text-slate-400">{categoryVehicles.length} araç</p>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {categoryVehicles.map((vehicle) => {
+                        const reminder = reminders.find((r) => r.vehicle_id === vehicle.id);
+                        return (
+                          <Card
+                            key={vehicle.id}
+                            className="card cursor-pointer group"
+                            onClick={() => navigate(`/vehicle/${vehicle.id}`)}
+                            data-testid="vehicle-card"
+                          >
+                            <CardHeader>
+                              <div className="flex items-start justify-between">
+                                <div className="flex-1">
+                                  <CardTitle className="text-white text-lg mb-1">
+                                    {vehicle.license_plate || 'Plaka yok'}
+                                  </CardTitle>
+                                  <CardDescription className="text-slate-400">
+                                    {vehicle.year && `${vehicle.year} • `}
+                                    {vehicle.vehicle_type && `${vehicle.vehicle_type}`}
+                                  </CardDescription>
+                                </div>
+                                <div className="w-10 h-10 bg-orange-500/10 rounded-lg flex items-center justify-center">
+                                  <Car className="w-5 h-5 text-orange-400" />
+                                </div>
                               </div>
-                            </div>
-                          )}
-                          <div className="flex items-center justify-end text-orange-500 text-sm font-medium group-hover:translate-x-1 transition-transform">
-                            Detayları Gör
-                            <ArrowRight className="w-4 h-4 ml-1" />
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  );
-                })}
+                            </CardHeader>
+                            <CardContent>
+                              <div className="space-y-3">
+                                <div className="flex justify-between items-center">
+                                  <span className="text-slate-400">Mevcut KM</span>
+                                  <span className="text-white font-semibold">
+                                    {vehicle.current_km.toLocaleString()} km
+                                  </span>
+                                </div>
+                                {reminder && (
+                                  <div className="pt-3 border-t border-slate-700">
+                                    <div className="flex items-center justify-between text-sm">
+                                      <span className="text-slate-400">Sonraki Bakım</span>
+                                      <span
+                                        className={`font-semibold ${
+                                          reminder.warning_level === 'urgent'
+                                            ? 'text-red-400'
+                                            : reminder.warning_level === 'warning'
+                                            ? 'text-yellow-400'
+                                            : 'text-green-400'
+                                        }`}
+                                      >
+                                        {reminder.next_maintenance_km.toLocaleString()} km
+                                      </span>
+                                    </div>
+                                  </div>
+                                )}
+                                <div className="flex items-center justify-end text-orange-500 text-sm font-medium group-hover:translate-x-1 transition-transform">
+                                  Detayları Gör
+                                  <ArrowRight className="w-4 h-4 ml-1" />
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
           </TabsContent>
