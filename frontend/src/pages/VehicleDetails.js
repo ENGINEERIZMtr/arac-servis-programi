@@ -258,11 +258,14 @@ const VehicleDetails = ({ onLogout }) => {
               <Input
                 type="number"
                 value={newMaintenance.km_at_maintenance}
-                readOnly
-                className="bg-slate-700/30 border-slate-600 cursor-not-allowed"
+                onChange={(e) =>
+                  setNewMaintenance({ ...newMaintenance, km_at_maintenance: parseInt(e.target.value) })
+                }
+                className="bg-slate-700/50 border-slate-600"
+                min="0"
                 data-testid="maintenance-km-input"
               />
-              <p className="text-xs text-slate-500">Araç kilometre bilgisi otomatik</p>
+              <p className="text-xs text-slate-500">Bakım yapıldığı andaki kilometre</p>
             </div>
             <div className="space-y-2">
               <Label>İşçilik Maliyeti (₺) *</Label>
