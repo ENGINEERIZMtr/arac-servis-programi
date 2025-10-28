@@ -194,6 +194,11 @@ const Dashboard = ({ onLogout }) => {
     }
   };
 
+  const handleShowMaintenanceDetail = (vehicle, records) => {
+    setSelectedVehicleDetails({ vehicle, records });
+    setShowMaintenanceDetail(true);
+  };
+
   const handleBrandChange = (brand) => {
     setNewVehicle({ ...newVehicle, brand, model: '' });
     fetchModels(brand);
