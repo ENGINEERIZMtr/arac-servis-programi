@@ -107,6 +107,20 @@ const Dashboard = ({ onLogout }) => {
     }
   };
 
+  const handleDeleteUser = async (userId) => {
+    if (!window.confirm('Bu kullanıcıyı ve tüm verilerini silmek istediğinize emin misiniz?')) {
+      return;
+    }
+
+    try {
+      await axios.delete(`${API}/users/${userId}`);
+      toast.success('Kullanıcı silindi');
+      fetchUsers();
+    } catch (error) {
+      toast.error('Kullanıcı silinemedi');
+    }
+  };
+
   const handleBrandChange = (brand) => {
     setNewVehicle({ ...newVehicle, brand, model: '' });
     fetchModels(brand);
