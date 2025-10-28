@@ -493,12 +493,12 @@ const VehicleDetails = ({ onLogout }) => {
               <div className="text-center">
                 <a
                   href="tel:+905392486466"
-                  className="inline-flex items-center gap-2 text-orange-600 hover:text-orange-700 font-semibold"
+                  className="inline-flex items-center gap-2 text-orange-600 hover:text-orange-700 font-bold text-lg"
                 >
-                  <Phone className="w-4 h-4" />
-                  +90 539 248 64 66
+                  <Phone className="w-5 h-5" />
+                  SERVISI ARA TUNCER OTO
                 </a>
-                <p className="text-slate-500 text-xs mt-2">Servisi Ara</p>
+                <p className="text-slate-500 text-xs mt-2">+90 539 248 64 66</p>
               </div>
             </div>
           )}
