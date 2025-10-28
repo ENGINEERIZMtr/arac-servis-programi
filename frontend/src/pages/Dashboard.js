@@ -550,7 +550,7 @@ const Dashboard = ({ onLogout }) => {
                     <AlertCircle className="h-5 w-5 text-red-500" />
                     <AlertDescription className="text-red-200">
                       <div className="flex items-center justify-between">
-                        <div>
+                        <div className="flex-1">
                           <strong className="text-lg">{reminder.vehicle_brand} {reminder.vehicle_model}</strong>
                           {reminder.license_plate && <span className="ml-2 text-red-300">({reminder.license_plate})</span>}
                           <div className="mt-2">
@@ -559,12 +559,31 @@ const Dashboard = ({ onLogout }) => {
                             <strong className="text-red-400">Acil bakım gerekiyor!</strong>
                           </div>
                         </div>
-                        <Button
-                          onClick={() => navigate(`/vehicle/${reminder.vehicle_id}`)}
-                          className="bg-red-500 hover:bg-red-600"
-                        >
-                          Bakım Ekle
-                        </Button>
+                        <div className="flex gap-2">
+                          <Button
+                            onClick={() => navigate(`/vehicle/${reminder.vehicle_id}`)}
+                            className="bg-red-500 hover:bg-red-600"
+                          >
+                            Bakım Ekle
+                          </Button>
+                          <Button
+                            onClick={() => handleRescheduleReminder(reminder.vehicle_id)}
+                            variant="outline"
+                            className="border-red-400 text-red-300 hover:bg-red-500/20"
+                            data-testid="reschedule-reminder-button"
+                          >
+                            Yeniden Planla
+                          </Button>
+                          <Button
+                            onClick={(e) => handleDeleteReminder(reminder.vehicle_id, e)}
+                            variant="ghost"
+                            size="sm"
+                            className="text-red-300 hover:text-red-200 hover:bg-red-500/20"
+                            data-testid="delete-reminder-button"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
                       </div>
                     </AlertDescription>
                   </Alert>
@@ -575,7 +594,7 @@ const Dashboard = ({ onLogout }) => {
                     <AlertCircle className="h-5 w-5 text-yellow-500" />
                     <AlertDescription className="text-yellow-200">
                       <div className="flex items-center justify-between">
-                        <div>
+                        <div className="flex-1">
                           <strong className="text-lg">{reminder.vehicle_brand} {reminder.vehicle_model}</strong>
                           {reminder.license_plate && <span className="ml-2 text-yellow-300">({reminder.license_plate})</span>}
                           <div className="mt-2">
@@ -584,12 +603,31 @@ const Dashboard = ({ onLogout }) => {
                             Yakında bakım gerekecek. (Sonraki bakım: <strong>{reminder.next_maintenance_km.toLocaleString()} km</strong>)
                           </div>
                         </div>
-                        <Button
-                          onClick={() => navigate(`/vehicle/${reminder.vehicle_id}`)}
-                          className="bg-yellow-500 hover:bg-yellow-600 text-black"
-                        >
-                          Detay
-                        </Button>
+                        <div className="flex gap-2">
+                          <Button
+                            onClick={() => navigate(`/vehicle/${reminder.vehicle_id}`)}
+                            className="bg-yellow-500 hover:bg-yellow-600 text-black"
+                          >
+                            Detay
+                          </Button>
+                          <Button
+                            onClick={() => handleRescheduleReminder(reminder.vehicle_id)}
+                            variant="outline"
+                            className="border-yellow-400 text-yellow-300 hover:bg-yellow-500/20"
+                            data-testid="reschedule-reminder-button"
+                          >
+                            Yeniden Planla
+                          </Button>
+                          <Button
+                            onClick={(e) => handleDeleteReminder(reminder.vehicle_id, e)}
+                            variant="ghost"
+                            size="sm"
+                            className="text-yellow-300 hover:text-yellow-200 hover:bg-yellow-500/20"
+                            data-testid="delete-reminder-button"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
                       </div>
                     </AlertDescription>
                   </Alert>
