@@ -466,6 +466,14 @@ async def get_models(brand: str):
         raise HTTPException(status_code=404, detail="Marka bulunamadı")
     return {"models": VEHICLE_DATA[brand]}
 
+@api_router.get("/vehicles/types")
+async def get_vehicle_types():
+    return {"types": VEHICLE_TYPES}
+
+@api_router.get("/maintenance/operations")
+async def get_maintenance_operations():
+    return {"operations": MAINTENANCE_OPERATIONS}
+
 @api_router.post("/vehicles", response_model=Vehicle)
 async def create_vehicle(vehicle_data: VehicleCreate, user_id: str = Depends(get_current_user)):
     vehicle = Vehicle(
