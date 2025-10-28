@@ -358,10 +358,22 @@ const Dashboard = ({ onLogout }) => {
                                   <CardDescription className="text-slate-400">
                                     {vehicle.year && `${vehicle.year} • `}
                                     {vehicle.vehicle_type && `${vehicle.vehicle_type}`}
+                                    {vehicle.service_name && ` • ${vehicle.service_name}`}
                                   </CardDescription>
                                 </div>
-                                <div className="w-10 h-10 bg-orange-500/10 rounded-lg flex items-center justify-center">
-                                  <Car className="w-5 h-5 text-orange-400" />
+                                <div className="flex items-center gap-2">
+                                  <div className="w-10 h-10 bg-orange-500/10 rounded-lg flex items-center justify-center">
+                                    <Car className="w-5 h-5 text-orange-400" />
+                                  </div>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={(e) => handleDeleteVehicle(vehicle.id, e)}
+                                    className="text-red-400 hover:text-red-300 hover:bg-red-500/10"
+                                    data-testid="delete-vehicle-button"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </Button>
                                 </div>
                               </div>
                             </CardHeader>
