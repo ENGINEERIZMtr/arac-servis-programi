@@ -200,6 +200,13 @@ const Dashboard = ({ onLogout }) => {
     setShowMaintenanceDetail(true);
   };
 
+  const toggleVehicleMaintenance = (vehicleId) => {
+    setExpandedVehicles(prev => ({
+      ...prev,
+      [vehicleId]: !prev[vehicleId]
+    }));
+  };
+
   const handleBrandChange = (brand) => {
     setNewVehicle({ ...newVehicle, brand, model: '' });
     fetchModels(brand);
