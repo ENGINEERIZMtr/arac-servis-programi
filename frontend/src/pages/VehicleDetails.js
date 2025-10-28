@@ -448,6 +448,12 @@ const VehicleDetails = ({ onLogout }) => {
                             <span className="text-orange-400">{record.labor_cost.toLocaleString()} ₺</span>
                           </>
                         )}
+                        {record.performed_by && (
+                          <>
+                            <span>•</span>
+                            <span className="text-blue-400">👤 {record.performed_by}</span>
+                          </>
+                        )}
                       </div>
                     </div>
                     <div className="flex gap-2">
