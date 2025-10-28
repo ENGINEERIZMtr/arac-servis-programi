@@ -1,0 +1,436 @@
+import { useState, useEffect, useRef } from 'react';
+import axios from 'axios';
+import { API } from '@/App';
+import { toast } from 'sonner';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { ArrowLeft, Plus, QrCode, Share2, Wrench, Trash2, Printer, Phone } from 'lucide-react';
+import QRCodeReact from 'react-qr-code';
+import html2canvas from 'html2canvas';
+import { jsPDF } from 'jspdf';
+
+const VehicleDetails = ({ onLogout }) => {
+  const { vehicleId } = useParams();
+  const navigate = useNavigate();
+  const qrRef = useRef(null);
+  const [vehicle, setVehicle] = useState(null);
+  const [maintenanceRecords, setMaintenanceRecords] = useState([]);
+  const [qrData, setQrData] = useState(null);
+  const [showQR, setShowQR] = useState(false);
+  const [showAddMaintenance, setShowAddMaintenance] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [newMaintenance, setNewMaintenance] = useState({
+    km_at_maintenance: 0,
+    operations: '',
+    labor_cost: 0,
+    notes: '',
+  });
+
+  useEffect(() => {
+    fetchVehicle();
+    fetchMaintenanceRecords();
+  }, [vehicleId]);
+
+  const fetchVehicle = async () => {
+    try {
+      const response = await axios.get(`${API}/vehicles/${vehicleId}`);
+      setVehicle(response.data);
+      setNewMaintenance({ ...newMaintenance, km_at_maintenance: response.data.current_km });
+    } catch (error) {
+      toast.error('Araç bilgileri yüklenemedi');
+      navigate('/dashboard');
+    }
+  };
+
+  const fetchMaintenanceRecords = async () => {
+    try {
+      const response = await axios.get(`${API}/maintenance/vehicle/${vehicleId}`);
+      setMaintenanceRecords(response.data);
+    } catch (error) {
+      console.error('Bakım kayıtları yüklenemedi', error);
+    }
+  };
+
+  const fetchQRCode = async () => {
+    try {
+      const response = await axios.get(`${API}/vehicles/${vehicleId}/qr`);
+      setQrData(response.data);
+      setShowQR(true);
+    } catch (error) {
+      toast.error('QR kod oluşturulamadı');
+    }
+  };
+
+  const handleAddMaintenance = async () => {
+    if (!newMaintenance.km_at_maintenance) {
+      toast.error('Kilometre bilgisi zorunludur');
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const operations = newMaintenance.operations
+        .split(',')
+        .map((op) => op.trim())
+        .filter((op) => op);
+
+      await axios.post(`${API}/maintenance`, {
+        vehicle_id: vehicleId,
+        km_at_maintenance: parseInt(newMaintenance.km_at_maintenance),
+        operations,
+        labor_cost: parseFloat(newMaintenance.labor_cost) || 0,
+        notes: newMaintenance.notes || null,
+      });
+
+      toast.success('Bakım kaydı eklendi');
+      setShowAddMaintenance(false);
+      setNewMaintenance({
+        km_at_maintenance: 0,
+        operations: '',
+        labor_cost: 0,
+        notes: '',
+      });
+      fetchVehicle();
+      fetchMaintenanceRecords();
+    } catch (error) {
+      toast.error('Bakım kaydı eklenemedi');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleDeleteMaintenance = async (maintenanceId) => {
+    if (!window.confirm('Bu bakım kaydını silmek istediğinize emin misiniz?')) {
+      return;
+    }
+
+    try {
+      await axios.delete(`${API}/maintenance/${maintenanceId}`);
+      toast.success('Bakım kaydı silindi');
+      fetchMaintenanceRecords();
+    } catch (error) {
+      toast.error('Bakım kaydı silinemedi');
+    }
+  };
+
+  const handlePrintQR = async () => {
+    if (!qrRef.current) return;
+
+    try {
+      const canvas = await html2canvas(qrRef.current, {
+        backgroundColor: '#ffffff',
+        scale: 2,
+      });
+
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: 'a4',
+      });
+
+      const imgWidth = 80;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      const x = (pdf.internal.pageSize.getWidth() - imgWidth) / 2;
+      const y = 20;
+
+      pdf.text(`${vehicle.brand} ${vehicle.model}`, pdf.internal.pageSize.getWidth() / 2, 15, { align: 'center' });
+      pdf.addImage(imgData, 'PNG', x, y, imgWidth, imgHeight);
+      pdf.text('Servis Bilgileri için QR Kodu Okutun', pdf.internal.pageSize.getWidth() / 2, y + imgHeight + 10, {
+        align: 'center',
+      });
+
+      pdf.save(`${vehicle.brand}-${vehicle.model}-QR.pdf`);
+      toast.success('QR kod PDF olarak indirildi');
+    } catch (error) {
+      toast.error('QR kod yazdırılamadı');
+    }
+  };
+
+  const handleShareQR = () => {
+    if (qrData) {
+      navigator.clipboard.writeText(qrData.qr_url);
+      toast.success('Link kopyalandı!');
+    }
+  };
+
+  if (!vehicle) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+        <div className="spinner"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900" data-testid="vehicle-details">
+      {/* Header */}
+      <header className="glass border-b border-slate-700/50">
+        <div className="max-w-7xl mx-auto px-4 py-4">
+          <Button
+            variant="ghost"
+            onClick={() => navigate('/dashboard')}
+            className="text-slate-400 hover:text-white mb-4"
+            data-testid="back-to-dashboard-button"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Geri Dön
+          </Button>
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold text-white mb-2" style={{ fontFamily: 'Space Grotesk' }}>
+                {vehicle.brand} {vehicle.model}
+              </h1>
+              <p className="text-slate-400">
+                {vehicle.year && `${vehicle.year} • `}
+                {vehicle.license_plate || 'Plaka yok'} • {vehicle.current_km.toLocaleString()} km
+              </p>
+            </div>
+            <Button
+              onClick={fetchQRCode}
+              className="bg-orange-500 hover:bg-orange-600"
+              data-testid="generate-qr-button"
+            >
+              <QrCode className="w-4 h-4 mr-2" />
+              QR Kod
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-4 py-8">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-2xl font-bold text-white" style={{ fontFamily: 'Space Grotesk' }}>
+            Bakım Kayıtları
+          </h2>
+          <Button
+            onClick={() => setShowAddMaintenance(true)}
+            className="bg-orange-500 hover:bg-orange-600"
+            data-testid="add-maintenance-button"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Bakım Ekle
+          </Button>
+        </div>
+
+        {maintenanceRecords.length === 0 ? (
+          <Card className="glass border-slate-700/50 text-center py-12">
+            <CardContent>
+              <Wrench className="w-16 h-16 text-slate-600 mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-white mb-2">Henüz bakım kaydı yok</h3>
+              <p className="text-slate-400 mb-6">İlk bakım kaydınızı ekleyerek başlayın</p>
+              <Button
+                onClick={() => setShowAddMaintenance(true)}
+                className="bg-orange-500 hover:bg-orange-600"
+                data-testid="add-first-maintenance-button"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Bakım Ekle
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="space-y-4">
+            {maintenanceRecords.map((record) => (
+              <Card key={record.id} className="card" data-testid="maintenance-record-card">
+                <CardHeader>
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <CardTitle className="text-white text-lg mb-2">
+                        {new Date(record.date).toLocaleDateString('tr-TR', {
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric',
+                        })}
+                      </CardTitle>
+                      <div className="flex items-center gap-2 text-slate-400">
+                        <span className="font-semibold">{record.km_at_maintenance.toLocaleString()} km</span>
+                        {record.labor_cost > 0 && (
+                          <>
+                            <span>•</span>
+                            <span className="text-orange-400">{record.labor_cost.toLocaleString()} ₺</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleDeleteMaintenance(record.id)}
+                      className="text-red-400 hover:text-red-300 hover:bg-red-500/10"
+                      data-testid="delete-maintenance-button"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  {record.operations && record.operations.length > 0 && (
+                    <div className="mb-3">
+                      <h4 className="text-sm font-semibold text-slate-400 mb-2">Yapılan İşlemler:</h4>
+                      <div className="flex flex-wrap gap-2">
+                        {record.operations.map((op, idx) => (
+                          <span
+                            key={idx}
+                            className="px-3 py-1 bg-orange-500/20 text-orange-300 rounded-full text-sm"
+                          >
+                            {op}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {record.notes && (
+                    <div className="mt-3 pt-3 border-t border-slate-700">
+                      <h4 className="text-sm font-semibold text-slate-400 mb-1">Notlar:</h4>
+                      <p className="text-slate-300 text-sm">{record.notes}</p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+      </main>
+
+      {/* QR Code Dialog */}
+      <Dialog open={showQR} onOpenChange={setShowQR}>
+        <DialogContent className="bg-slate-800 border-slate-700 text-white max-w-md">
+          <DialogHeader>
+            <DialogTitle>Araç QR Kodu</DialogTitle>
+            <DialogDescription className="text-slate-400">
+              Bu QR kodu paylaşarak müşterilerinizin araç bakım bilgilerine erişmesini sağlayın
+            </DialogDescription>
+          </DialogHeader>
+          {qrData && (
+            <div ref={qrRef} className="bg-white p-8 rounded-lg">
+              <div className="text-center mb-4">
+                <h3 className="text-xl font-bold text-slate-900">
+                  {vehicle.brand} {vehicle.model}
+                </h3>
+                <p className="text-slate-600 text-sm">Servis Bakım Bilgileri</p>
+              </div>
+              <div className="flex justify-center mb-4">
+                <QRCodeReact value={qrData.qr_url} size={200} />
+              </div>
+              <div className="text-center">
+                <a
+                  href="tel:+905392486466"
+                  className="inline-flex items-center gap-2 text-orange-600 hover:text-orange-700 font-semibold"
+                >
+                  <Phone className="w-4 h-4" />
+                  +90 539 248 64 66
+                </a>
+                <p className="text-slate-500 text-xs mt-2">Servisi Ara</p>
+              </div>
+            </div>
+          )}
+          <DialogFooter className="gap-2">
+            <Button
+              variant="outline"
+              onClick={handleShareQR}
+              className="border-slate-600 text-white hover:bg-slate-700"
+              data-testid="share-qr-button"
+            >
+              <Share2 className="w-4 h-4 mr-2" />
+              Link Kopyala
+            </Button>
+            <Button
+              onClick={handlePrintQR}
+              className="bg-orange-500 hover:bg-orange-600"
+              data-testid="print-qr-button"
+            >
+              <Printer className="w-4 h-4 mr-2" />
+              Yazdır
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Add Maintenance Dialog */}
+      <Dialog open={showAddMaintenance} onOpenChange={setShowAddMaintenance}>
+        <DialogContent className="bg-slate-800 border-slate-700 text-white">
+          <DialogHeader>
+            <DialogTitle>Yeni Bakım Kaydı</DialogTitle>
+            <DialogDescription className="text-slate-400">Bakım bilgilerini girin</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Kilometre *</Label>
+              <Input
+                type="number"
+                value={newMaintenance.km_at_maintenance}
+                onChange={(e) =>
+                  setNewMaintenance({ ...newMaintenance, km_at_maintenance: parseInt(e.target.value) })
+                }
+                className="bg-slate-700/50 border-slate-600"
+                min="0"
+                data-testid="maintenance-km-input"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Yapılan İşlemler (virgülle ayırın)</Label>
+              <Input
+                type="text"
+                value={newMaintenance.operations}
+                onChange={(e) => setNewMaintenance({ ...newMaintenance, operations: e.target.value })}
+                className="bg-slate-700/50 border-slate-600"
+                placeholder="Yağ değişimi, Fren balata değişimi, ..."
+                data-testid="maintenance-operations-input"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>İşçilik Maliyeti (₺)</Label>
+              <Input
+                type="number"
+                value={newMaintenance.labor_cost}
+                onChange={(e) => setNewMaintenance({ ...newMaintenance, labor_cost: parseFloat(e.target.value) })}
+                className="bg-slate-700/50 border-slate-600"
+                min="0"
+                step="0.01"
+                data-testid="maintenance-cost-input"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Notlar (Opsiyonel)</Label>
+              <Textarea
+                value={newMaintenance.notes}
+                onChange={(e) => setNewMaintenance({ ...newMaintenance, notes: e.target.value })}
+                className="bg-slate-700/50 border-slate-600"
+                rows={3}
+                placeholder="Ek notlarınız..."
+                data-testid="maintenance-notes-input"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="ghost"
+              onClick={() => setShowAddMaintenance(false)}
+              className="text-slate-400"
+              data-testid="cancel-add-maintenance-button"
+            >
+              İptal
+            </Button>
+            <Button
+              onClick={handleAddMaintenance}
+              className="bg-orange-500 hover:bg-orange-600"
+              disabled={isLoading}
+              data-testid="submit-add-maintenance-button"
+            >
+              {isLoading ? 'Ekleniyor...' : 'Ekle'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+export default VehicleDetails;
