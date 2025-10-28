@@ -80,6 +80,124 @@ VEHICLE_DATA = {
     "Diğer": ["Diğer Model"]
 }
 
+# Vehicle Types
+VEHICLE_TYPES = [
+    "Sedan",
+    "Hatchback",
+    "SUV",
+    "Crossover",
+    "Coupe",
+    "Station Wagon",
+    "Minivan",
+    "Pickup",
+    "Spor Araba",
+    "Cabrio",
+    "Elektrikli",
+    "Hibrit",
+    "Diğer"
+]
+
+# Comprehensive Maintenance Operations List
+MAINTENANCE_OPERATIONS = [
+    # Motor ve Yağlar
+    "Motor Yağı Değişimi",
+    "Motor Yağı Filtresi Değişimi",
+    "Hava Filtresi Değişimi",
+    "Yakıt Filtresi Değişimi",
+    "Kabin Filtresi Değişimi",
+    "Motor Temizliği",
+    "Motor Bakımı",
+    "Supap Ayarı",
+    "Timing Belt (Triger) Değişimi",
+    "Kam Kayışı Değişimi",
+    "V Kayış Değişimi",
+    
+    # Fren Sistemi
+    "Fren Balatası Ön Değişimi",
+    "Fren Balatası Arka Değişimi",
+    "Fren Diski Ön Değişimi",
+    "Fren Diski Arka Değişimi",
+    "Fren Hidroliği Değişimi",
+    "El Freni Ayarı",
+    "ABS Kontrolü",
+    
+    # Süspansiyon ve Direksiyon
+    "Amortisör Değişimi",
+    "Alt Takım Değişimi",
+    "Rotil Değişimi",
+    "Salıncak Değişimi",
+    "Viraj Demir Değişimi",
+    "Direksiyon Pompası Bakımı",
+    "Rot Balans Ayarı",
+    "4 Teker Ayar",
+    
+    # Lastik ve Jant
+    "Lastik Değişimi",
+    "Lastik Tamir",
+    "Lastik Rotasyonu",
+    "Jant Değişimi",
+    "Lastik Hava Basıncı Kontrolü",
+    
+    # Elektrik Sistemi
+    "Akü Değişimi",
+    "Akü Kontrolü",
+    "Alternatör Kontrolü",
+    "Marş Motoru Kontrolü",
+    "Buji Değişimi",
+    "Buji Kablosu Değişimi",
+    "Ateşleme Bobini Değişimi",
+    
+    # Soğutma Sistemi
+    "Antifriz Değişimi",
+    "Radyatör Temizliği",
+    "Termostat Değişimi",
+    "Su Pompası Değişimi",
+    "Fan Kontrolü",
+    
+    # Egzoz Sistemi
+    "Egzoz Gazı Kontrolü",
+    "Katalitik Konvertör Kontrolü",
+    "Susturucu Değişimi",
+    "Egzoz Borusu Tamiri",
+    
+    # Transmisyon
+    "Şanzıman Yağı Değişimi",
+    "Debriyaj Değişimi",
+    "Debriyaj Ayarı",
+    "Diferansiyel Yağı Değişimi",
+    "Vites Kutusu Bakımı",
+    
+    # Klima Sistemi
+    "Klima Gazı Dolumu",
+    "Klima Bakımı",
+    "Klima Filtresi Değişimi",
+    "Klima Kompresörü Kontrolü",
+    
+    # Cam ve Aydınlatma
+    "Far Ayarı",
+    "Far Ampul Değişimi",
+    "Stop Lambası Değişimi",
+    "Sinyal Lambası Değişimi",
+    "Silecek Değişimi",
+    "Cam Suyu Dolumu",
+    "Ön Cam Değişimi",
+    
+    # Genel Bakım
+    "Periyodik Bakım",
+    "Araç Kontrolü",
+    "Emisyon Testi",
+    "Araç Muayenesi",
+    "Detaylı Temizlik",
+    "Kaporta Bakımı",
+    "Boya Bakımı",
+    "Pasta Cila",
+    "İç Temizlik",
+    "Motor Bölmesi Temizliği",
+    
+    # Diğer
+    "Diğer İşlem"
+]
+
 # ==================== Models ====================
 
 class User(BaseModel):
