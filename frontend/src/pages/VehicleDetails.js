@@ -248,7 +248,7 @@ const VehicleDetails = ({ onLogout }) => {
         <DialogHeader>
           <DialogTitle>{isEdit ? 'Bakım Kaydını Düzenle' : 'Yeni Bakım Kaydı'}</DialogTitle>
           <DialogDescription className="text-slate-400">
-            Bakım bilgilerini girin
+            * ile işaretli alanlar zorunludur
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
@@ -258,16 +258,14 @@ const VehicleDetails = ({ onLogout }) => {
               <Input
                 type="number"
                 value={newMaintenance.km_at_maintenance}
-                onChange={(e) =>
-                  setNewMaintenance({ ...newMaintenance, km_at_maintenance: parseInt(e.target.value) })
-                }
-                className="bg-slate-700/50 border-slate-600"
-                min="0"
+                readOnly
+                className="bg-slate-700/30 border-slate-600 cursor-not-allowed"
                 data-testid="maintenance-km-input"
               />
+              <p className="text-xs text-slate-500">Araç kilometre bilgisi otomatik</p>
             </div>
             <div className="space-y-2">
-              <Label>İşçilik Maliyeti (₺)</Label>
+              <Label>İşçilik Maliyeti (₺) *</Label>
               <Input
                 type="number"
                 value={newMaintenance.labor_cost}
@@ -275,9 +273,22 @@ const VehicleDetails = ({ onLogout }) => {
                 className="bg-slate-700/50 border-slate-600"
                 min="0"
                 step="0.01"
+                placeholder="0.00"
                 data-testid="maintenance-cost-input"
               />
             </div>
+          </div>
+          <div className="space-y-2">
+            <Label>Bakım ve Kontrolü Sağlayan Kişi *</Label>
+            <Input
+              type="text"
+              value={newMaintenance.performed_by}
+              onChange={(e) => setNewMaintenance({ ...newMaintenance, performed_by: e.target.value })}
+              className="bg-slate-700/50 border-slate-600"
+              placeholder="Teknisyen adı veya servis sorumlusu"
+              required
+              data-testid="maintenance-performed-by-input"
+            />
           </div>
           <div className="space-y-2">
             <Label>Yapılan İşlemler (birden fazla seçebilirsiniz)</Label>
