@@ -733,6 +733,33 @@ async def get_all_users(user_id: str = Depends(get_current_user)):
             user['created_at'] = datetime.fromisoformat(user['created_at'])
     return users
 
+@api_router.delete("/users/{user_id}")
+async def delete_user(user_id: str, current_user_id: str = Depends(get_current_user)):
+    """Delete a user and all their associated data"""
+    # Find user
+    user = await db.users.find_one({"id": user_id})
+    if not user:
+        raise HTTPException(status_code=404, detail="Kullanıcı bulunamadı")
+    
+    # Delete user's vehicles
+    vehicles = await db.vehicles.find({"user_id": user_id}, {"_id": 0}).to_list(1000)
+    for vehicle in vehicles:
+        # Delete maintenance records for each vehicle
+        await db.maintenance_records.delete_many({"vehicle_id": vehicle['id']})
+    
+    # Delete all vehicles
+    await db.vehicles.delete_many({"user_id": user_id})
+    
+    # Delete password resets
+    await db.password_resets.delete_many({"email": user['email']})
+    
+    # Delete user
+    result = await db.users.delete_one({"id": user_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Kullanıcı silinemedi")
+    
+    return {"message": "Kullanıcı ve tüm verileri silindi"}
+
 # ==================== All Maintenance Records ====================
 
 @api_router.get("/maintenance/all")
