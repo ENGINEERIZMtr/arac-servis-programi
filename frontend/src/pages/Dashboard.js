@@ -291,10 +291,14 @@ const Dashboard = ({ onLogout }) => {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-8">
         <Tabs defaultValue="vehicles" className="w-full">
-          <TabsList className="grid w-full grid-cols-4 bg-slate-800/50 mb-8">
+          <TabsList className="grid w-full grid-cols-5 bg-slate-800/50 mb-8">
             <TabsTrigger value="vehicles" className="data-[state=active]:bg-orange-500" data-testid="vehicles-tab">
               <Car className="w-4 h-4 mr-2" />
               Araçlarım
+            </TabsTrigger>
+            <TabsTrigger value="search" className="data-[state=active]:bg-orange-500" data-testid="search-tab">
+              <Search className="w-4 h-4 mr-2" />
+              Araç Arama
             </TabsTrigger>
             <TabsTrigger value="maintenance" className="data-[state=active]:bg-orange-500" data-testid="maintenance-tab">
               <Wrench className="w-4 h-4 mr-2" />
