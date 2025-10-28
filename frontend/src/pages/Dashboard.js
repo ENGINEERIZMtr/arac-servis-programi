@@ -371,21 +371,40 @@ const Dashboard = ({ onLogout }) => {
               </Card>
             ) : (
               <div className="space-y-8">
-                {Object.entries(categorizedVehicles).map(([category, categoryVehicles]) => (
-                  <div key={category} className="space-y-4">
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className="w-10 h-10 bg-orange-500/20 rounded-lg flex items-center justify-center">
-                        <Car className="w-5 h-5 text-orange-500" />
+                {Object.entries(categorizedVehicles).map(([category, categoryVehicles]) => {
+                  const isExpanded = expandedCategories[category];
+                  
+                  return (
+                    <div key={category} className="space-y-4">
+                      <div className="flex items-center justify-between mb-4 bg-slate-800/50 p-4 rounded-lg border border-slate-700">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 bg-orange-500/20 rounded-lg flex items-center justify-center">
+                            <Car className="w-5 h-5 text-orange-500" />
+                          </div>
+                          <div>
+                            <h3 className="text-xl font-bold text-white" style={{ fontFamily: 'Space Grotesk' }}>
+                              {category}
+                            </h3>
+                            <p className="text-sm text-slate-400">{categoryVehicles.length} araç</p>
+                          </div>
+                        </div>
+                        <Button
+                          onClick={() => toggleCategory(category)}
+                          variant="outline"
+                          size="sm"
+                          className={`${
+                            isExpanded 
+                              ? 'border-red-500 text-red-400 hover:bg-red-500/20' 
+                              : 'border-orange-500 text-orange-400 hover:bg-orange-500/20'
+                          }`}
+                          data-testid={isExpanded ? "hide-vehicles-button" : "show-vehicles-button"}
+                        >
+                          {isExpanded ? 'Araç Detaylarını Gizle' : 'Araç Detaylarını Göster'}
+                        </Button>
                       </div>
-                      <div>
-                        <h3 className="text-xl font-bold text-white" style={{ fontFamily: 'Space Grotesk' }}>
-                          {category}
-                        </h3>
-                        <p className="text-sm text-slate-400">{categoryVehicles.length} araç</p>
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {categoryVehicles.map((vehicle) => {
+                      
+                      {isExpanded && (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">{categoryVehicles.map((vehicle) => {
                         const reminder = reminders.find((r) => r.vehicle_id === vehicle.id);
                         return (
                           <Card
@@ -456,10 +475,11 @@ const Dashboard = ({ onLogout }) => {
                             </CardContent>
                           </Card>
                         );
-                      })}
+                      })}</div>
+                      )}
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </TabsContent>
