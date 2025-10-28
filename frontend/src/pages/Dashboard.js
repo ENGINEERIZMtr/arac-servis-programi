@@ -9,15 +9,19 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { AlertCircle, Car, LogOut, Plus, Settings, Bell, ArrowRight } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { AlertCircle, Car, LogOut, Plus, Bell, ArrowRight, Wrench, Users, Calendar, DollarSign } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 
 const Dashboard = ({ onLogout }) => {
   const navigate = useNavigate();
   const [vehicles, setVehicles] = useState([]);
   const [reminders, setReminders] = useState([]);
+  const [allMaintenanceRecords, setAllMaintenanceRecords] = useState([]);
+  const [users, setUsers] = useState([]);
   const [brands, setBrands] = useState([]);
   const [models, setModels] = useState([]);
+  const [vehicleTypes, setVehicleTypes] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [showAddVehicle, setShowAddVehicle] = useState(false);
   const [newVehicle, setNewVehicle] = useState({
@@ -25,6 +29,9 @@ const Dashboard = ({ onLogout }) => {
     model: '',
     year: new Date().getFullYear(),
     license_plate: '',
+    vehicle_type: '',
+    engine_no: '',
+    chassis_no: '',
     current_km: 0,
   });
 
@@ -32,6 +39,9 @@ const Dashboard = ({ onLogout }) => {
     fetchVehicles();
     fetchReminders();
     fetchBrands();
+    fetchVehicleTypes();
+    fetchAllMaintenanceRecords();
+    fetchUsers();
   }, []);
 
   const fetchVehicles = async () => {
@@ -61,12 +71,39 @@ const Dashboard = ({ onLogout }) => {
     }
   };
 
+  const fetchVehicleTypes = async () => {
+    try {
+      const response = await axios.get(`${API}/vehicles/types`);
+      setVehicleTypes(response.data.types);
+    } catch (error) {
+      console.error('Araç tipleri yüklenemedi', error);
+    }
+  };
+
   const fetchModels = async (brand) => {
     try {
       const response = await axios.get(`${API}/vehicles/models/${brand}`);
       setModels(response.data.models);
     } catch (error) {
       toast.error('Modeller yüklenemedi');
+    }
+  };
+
+  const fetchAllMaintenanceRecords = async () => {
+    try {
+      const response = await axios.get(`${API}/maintenance/all`);
+      setAllMaintenanceRecords(response.data);
+    } catch (error) {
+      console.error('Bakım kayıtları yüklenemedi', error);
+    }
+  };
+
+  const fetchUsers = async () => {
+    try {
+      const response = await axios.get(`${API}/users`);
+      setUsers(response.data);
+    } catch (error) {
+      console.error('Kullanıcılar yüklenemedi', error);
     }
   };
 
@@ -91,6 +128,9 @@ const Dashboard = ({ onLogout }) => {
         model: '',
         year: new Date().getFullYear(),
         license_plate: '',
+        vehicle_type: '',
+        engine_no: '',
+        chassis_no: '',
         current_km: 0,
       });
       fetchVehicles();
@@ -104,6 +144,9 @@ const Dashboard = ({ onLogout }) => {
 
   const urgentReminders = reminders.filter((r) => r.warning_level === 'urgent');
   const warningReminders = reminders.filter((r) => r.warning_level === 'warning');
+  const vehiclesWithMaintenance = vehicles.filter(v => 
+    allMaintenanceRecords.some(r => r.vehicle_id === v.id)
+  );
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900" data-testid="dashboard">
@@ -135,156 +178,331 @@ const Dashboard = ({ onLogout }) => {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-8">
-        {/* Reminders Section */}
-        {(urgentReminders.length > 0 || warningReminders.length > 0) && (
-          <div className="mb-8 space-y-4 fade-in">
+        <Tabs defaultValue="vehicles" className="w-full">
+          <TabsList className="grid w-full grid-cols-4 bg-slate-800/50 mb-8">
+            <TabsTrigger value="vehicles" className="data-[state=active]:bg-orange-500" data-testid="vehicles-tab">
+              <Car className="w-4 h-4 mr-2" />
+              Araçlarım
+            </TabsTrigger>
+            <TabsTrigger value="maintenance" className="data-[state=active]:bg-orange-500" data-testid="maintenance-tab">
+              <Wrench className="w-4 h-4 mr-2" />
+              Bakım Geçmişi
+            </TabsTrigger>
+            <TabsTrigger value="reminders" className="data-[state=active]:bg-orange-500" data-testid="reminders-tab">
+              <Bell className="w-4 h-4 mr-2" />
+              Hatırlatmalar ({urgentReminders.length + warningReminders.length})
+            </TabsTrigger>
+            <TabsTrigger value="users" className="data-[state=active]:bg-orange-500" data-testid="users-tab">
+              <Users className="w-4 h-4 mr-2" />
+              Kullanıcılar
+            </TabsTrigger>
+          </TabsList>
+
+          {/* Vehicles Tab */}
+          <TabsContent value="vehicles" className="space-y-6">
+            <div className="flex items-center justify-between">
+              <h2 className="text-2xl font-bold text-white" style={{ fontFamily: 'Space Grotesk' }}>
+                Araçlarım
+              </h2>
+              <Button
+                onClick={() => setShowAddVehicle(true)}
+                className="bg-orange-500 hover:bg-orange-600"
+                data-testid="add-vehicle-button"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Araç Ekle
+              </Button>
+            </div>
+
+            {vehicles.length === 0 ? (
+              <Card className="glass border-slate-700/50 text-center py-12">
+                <CardContent>
+                  <Car className="w-16 h-16 text-slate-600 mx-auto mb-4" />
+                  <h3 className="text-xl font-semibold text-white mb-2">Henüz araç eklenmemiş</h3>
+                  <p className="text-slate-400 mb-6">İlk aracınızı ekleyerek başlayın</p>
+                  <Button
+                    onClick={() => setShowAddVehicle(true)}
+                    className="bg-orange-500 hover:bg-orange-600"
+                    data-testid="add-first-vehicle-button"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    Araç Ekle
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {vehicles.map((vehicle) => {
+                  const reminder = reminders.find((r) => r.vehicle_id === vehicle.id);
+                  return (
+                    <Card
+                      key={vehicle.id}
+                      className="card cursor-pointer group"
+                      onClick={() => navigate(`/vehicle/${vehicle.id}`)}
+                      data-testid="vehicle-card"
+                    >
+                      <CardHeader>
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <CardTitle className="text-white text-xl mb-1">
+                              {vehicle.brand} {vehicle.model}
+                            </CardTitle>
+                            <CardDescription className="text-slate-400">
+                              {vehicle.year && `${vehicle.year} • `}
+                              {vehicle.vehicle_type && `${vehicle.vehicle_type} • `}
+                              {vehicle.license_plate || 'Plaka yok'}
+                            </CardDescription>
+                          </div>
+                          <div className="w-12 h-12 bg-orange-500/20 rounded-lg flex items-center justify-center">
+                            <Car className="w-6 h-6 text-orange-500" />
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-3">
+                          <div className="flex justify-between items-center">
+                            <span className="text-slate-400">Mevcut KM</span>
+                            <span className="text-white font-semibold">
+                              {vehicle.current_km.toLocaleString()} km
+                            </span>
+                          </div>
+                          {reminder && (
+                            <div className="pt-3 border-t border-slate-700">
+                              <div className="flex items-center justify-between text-sm">
+                                <span className="text-slate-400">Sonraki Bakım</span>
+                                <span
+                                  className={`font-semibold ${
+                                    reminder.warning_level === 'urgent'
+                                      ? 'text-red-400'
+                                      : reminder.warning_level === 'warning'
+                                      ? 'text-yellow-400'
+                                      : 'text-green-400'
+                                  }`}
+                                >
+                                  {reminder.next_maintenance_km.toLocaleString()} km
+                                </span>
+                              </div>
+                            </div>
+                          )}
+                          <div className="flex items-center justify-end text-orange-500 text-sm font-medium group-hover:translate-x-1 transition-transform">
+                            Detayları Gör
+                            <ArrowRight className="w-4 h-4 ml-1" />
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+            )}
+          </TabsContent>
+
+          {/* Maintenance History Tab */}
+          <TabsContent value="maintenance" className="space-y-6">
+            <h2 className="text-2xl font-bold text-white mb-6" style={{ fontFamily: 'Space Grotesk' }}>
+              Tüm Bakım Geçmişi
+            </h2>
+
+            {allMaintenanceRecords.length === 0 ? (
+              <Card className="glass border-slate-700/50 text-center py-12">
+                <CardContent>
+                  <Wrench className="w-16 h-16 text-slate-600 mx-auto mb-4" />
+                  <h3 className="text-xl font-semibold text-white mb-2">Henüz bakım kaydı yok</h3>
+                  <p className="text-slate-400">Araçlarınıza bakım kaydı ekleyerek başlayın</p>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="space-y-4">
+                {allMaintenanceRecords.map((record) => (
+                  <Card key={record.id} className="card" data-testid="maintenance-history-card">
+                    <CardHeader>
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-2">
+                            <Car className="w-5 h-5 text-orange-500" />
+                            <CardTitle className="text-white text-lg">
+                              {record.vehicle_brand} {record.vehicle_model}
+                              {record.vehicle_license_plate && ` • ${record.vehicle_license_plate}`}
+                            </CardTitle>
+                          </div>
+                          <div className="flex items-center gap-2 text-slate-400">
+                            <Calendar className="w-4 h-4" />
+                            <span className="text-sm">
+                              {new Date(record.date).toLocaleDateString('tr-TR', {
+                                year: 'numeric',
+                                month: 'long',
+                                day: 'numeric',
+                              })}
+                            </span>
+                            <span className="mx-2">•</span>
+                            <span className="font-semibold">{record.km_at_maintenance.toLocaleString()} km</span>
+                            {record.labor_cost > 0 && (
+                              <>
+                                <span className="mx-2">•</span>
+                                <DollarSign className="w-4 h-4 text-orange-400" />
+                                <span className="text-orange-400">{record.labor_cost.toLocaleString()} ₺</span>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      {record.operations && record.operations.length > 0 && (
+                        <div className="mb-3">
+                          <h4 className="text-sm font-semibold text-slate-400 mb-2">Yapılan İşlemler:</h4>
+                          <div className="flex flex-wrap gap-2">
+                            {record.operations.map((op, idx) => (
+                              <span
+                                key={idx}
+                                className="px-3 py-1 bg-orange-500/20 text-orange-300 rounded-full text-sm"
+                              >
+                                {op}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                      {record.notes && (
+                        <div className="mt-3 pt-3 border-t border-slate-700">
+                          <h4 className="text-sm font-semibold text-slate-400 mb-1">Notlar:</h4>
+                          <p className="text-slate-300 text-sm">{record.notes}</p>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </TabsContent>
+
+          {/* Reminders Tab */}
+          <TabsContent value="reminders" className="space-y-6">
             <div className="flex items-center gap-2 mb-4">
-              <Bell className="w-5 h-5 text-orange-500" />
+              <Bell className="w-6 h-6 text-orange-500" />
               <h2 className="text-2xl font-bold text-white" style={{ fontFamily: 'Space Grotesk' }}>
                 Bakım Hatırlatmaları
               </h2>
             </div>
 
-            {urgentReminders.map((reminder) => (
-              <Alert key={reminder.vehicle_id} className="bg-red-500/10 border-red-500/50" data-testid="urgent-reminder">
-                <AlertCircle className="h-4 w-4 text-red-500" />
-                <AlertDescription className="text-red-200">
-                  <strong>{reminder.vehicle_brand} {reminder.vehicle_model}</strong>
-                  {reminder.license_plate && ` (${reminder.license_plate})`} - 
-                  Son bakımdan bu yana <strong>{reminder.km_since_last_maintenance} km</strong> geçti.
-                  Acil bakım gerekiyor!
-                </AlertDescription>
-              </Alert>
-            ))}
-
-            {warningReminders.map((reminder) => (
-              <Alert key={reminder.vehicle_id} className="bg-yellow-500/10 border-yellow-500/50" data-testid="warning-reminder">
-                <AlertCircle className="h-4 w-4 text-yellow-500" />
-                <AlertDescription className="text-yellow-200">
-                  <strong>{reminder.vehicle_brand} {reminder.vehicle_model}</strong>
-                  {reminder.license_plate && ` (${reminder.license_plate})`} - 
-                  Son bakımdan bu yana <strong>{reminder.km_since_last_maintenance} km</strong> geçti.
-                  Yakında bakım gerekecek.
-                </AlertDescription>
-              </Alert>
-            ))}
-          </div>
-        )}
-
-        {/* Vehicles Section */}
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold text-white" style={{ fontFamily: 'Space Grotesk' }}>
-            Araçlarım
-          </h2>
-          <Button
-            onClick={() => setShowAddVehicle(true)}
-            className="bg-orange-500 hover:bg-orange-600"
-            data-testid="add-vehicle-button"
-          >
-            <Plus className="w-4 h-4 mr-2" />
-            Araç Ekle
-          </Button>
-        </div>
-
-        {vehicles.length === 0 ? (
-          <Card className="glass border-slate-700/50 text-center py-12">
-            <CardContent>
-              <Car className="w-16 h-16 text-slate-600 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-white mb-2">Henüz araç eklenmemiş</h3>
-              <p className="text-slate-400 mb-6">İlk aracınızı ekleyerek başlayın</p>
-              <Button
-                onClick={() => setShowAddVehicle(true)}
-                className="bg-orange-500 hover:bg-orange-600"
-                data-testid="add-first-vehicle-button"
-              >
-                <Plus className="w-4 h-4 mr-2" />
-                Araç Ekle
-              </Button>
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {vehicles.map((vehicle) => {
-              const reminder = reminders.find((r) => r.vehicle_id === vehicle.id);
-              return (
-                <Card
-                  key={vehicle.id}
-                  className="card cursor-pointer group"
-                  onClick={() => navigate(`/vehicle/${vehicle.id}`)}
-                  data-testid="vehicle-card"
-                >
-                  <CardHeader>
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <CardTitle className="text-white text-xl mb-1">
-                          {vehicle.brand} {vehicle.model}
-                        </CardTitle>
-                        <CardDescription className="text-slate-400">
-                          {vehicle.year && `${vehicle.year} • `}
-                          {vehicle.license_plate || 'Plaka yok'}
-                        </CardDescription>
-                      </div>
-                      <div className="w-12 h-12 bg-orange-500/20 rounded-lg flex items-center justify-center">
-                        <Car className="w-6 h-6 text-orange-500" />
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-3">
-                      <div className="flex justify-between items-center">
-                        <span className="text-slate-400">Mevcut KM</span>
-                        <span className="text-white font-semibold">
-                          {vehicle.current_km.toLocaleString()} km
-                        </span>
-                      </div>
-                      {reminder && (
-                        <div className="pt-3 border-t border-slate-700">
-                          <div className="flex items-center justify-between text-sm">
-                            <span className="text-slate-400">Sonraki Bakım</span>
-                            <span
-                              className={`font-semibold ${
-                                reminder.warning_level === 'urgent'
-                                  ? 'text-red-400'
-                                  : reminder.warning_level === 'warning'
-                                  ? 'text-yellow-400'
-                                  : 'text-green-400'
-                              }`}
-                            >
-                              {reminder.next_maintenance_km.toLocaleString()} km
-                            </span>
+            {urgentReminders.length === 0 && warningReminders.length === 0 ? (
+              <Card className="glass border-slate-700/50 text-center py-12">
+                <CardContent>
+                  <Bell className="w-16 h-16 text-green-600 mx-auto mb-4" />
+                  <h3 className="text-xl font-semibold text-white mb-2">Tüm araçlar bakımlı!</h3>
+                  <p className="text-slate-400">Şu an için bekleyen bakım hatırlatması yok</p>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="space-y-4">
+                {urgentReminders.map((reminder) => (
+                  <Alert key={reminder.vehicle_id} className="bg-red-500/10 border-red-500/50" data-testid="urgent-reminder">
+                    <AlertCircle className="h-5 w-5 text-red-500" />
+                    <AlertDescription className="text-red-200">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <strong className="text-lg">{reminder.vehicle_brand} {reminder.vehicle_model}</strong>
+                          {reminder.license_plate && <span className="ml-2 text-red-300">({reminder.license_plate})</span>}
+                          <div className="mt-2">
+                            Son bakımdan bu yana <strong>{reminder.km_since_last_maintenance.toLocaleString()} km</strong> geçti.
+                            <br />
+                            <strong className="text-red-400">Acil bakım gerekiyor!</strong>
                           </div>
                         </div>
-                      )}
-                      <div className="flex items-center justify-end text-orange-500 text-sm font-medium group-hover:translate-x-1 transition-transform">
-                        Detayları Gör
-                        <ArrowRight className="w-4 h-4 ml-1" />
+                        <Button
+                          onClick={() => navigate(`/vehicle/${reminder.vehicle_id}`)}
+                          className="bg-red-500 hover:bg-red-600"
+                        >
+                          Bakım Ekle
+                        </Button>
                       </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
-        )}
+                    </AlertDescription>
+                  </Alert>
+                ))}
+
+                {warningReminders.map((reminder) => (
+                  <Alert key={reminder.vehicle_id} className="bg-yellow-500/10 border-yellow-500/50" data-testid="warning-reminder">
+                    <AlertCircle className="h-5 w-5 text-yellow-500" />
+                    <AlertDescription className="text-yellow-200">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <strong className="text-lg">{reminder.vehicle_brand} {reminder.vehicle_model}</strong>
+                          {reminder.license_plate && <span className="ml-2 text-yellow-300">({reminder.license_plate})</span>}
+                          <div className="mt-2">
+                            Son bakımdan bu yana <strong>{reminder.km_since_last_maintenance.toLocaleString()} km</strong> geçti.
+                            <br />
+                            Yakında bakım gerekecek. (Sonraki bakım: <strong>{reminder.next_maintenance_km.toLocaleString()} km</strong>)
+                          </div>
+                        </div>
+                        <Button
+                          onClick={() => navigate(`/vehicle/${reminder.vehicle_id}`)}
+                          className="bg-yellow-500 hover:bg-yellow-600 text-black"
+                        >
+                          Detay
+                        </Button>
+                      </div>
+                    </AlertDescription>
+                  </Alert>
+                ))}
+              </div>
+            )}
+          </TabsContent>
+
+          {/* Users Tab */}
+          <TabsContent value="users" className="space-y-6">
+            <h2 className="text-2xl font-bold text-white mb-6" style={{ fontFamily: 'Space Grotesk' }}>
+              Kayıtlı Kullanıcılar
+            </h2>
+
+            {users.length === 0 ? (
+              <Card className="glass border-slate-700/50 text-center py-12">
+                <CardContent>
+                  <Users className="w-16 h-16 text-slate-600 mx-auto mb-4" />
+                  <h3 className="text-xl font-semibold text-white mb-2">Kullanıcı bulunamadı</h3>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {users.map((user) => (
+                  <Card key={user.id} className="card" data-testid="user-card">
+                    <CardHeader>
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <CardTitle className="text-white text-lg mb-1">{user.email}</CardTitle>
+                          <CardDescription className="text-slate-400 text-sm">
+                            Kayıt Tarihi: {new Date(user.created_at).toLocaleDateString('tr-TR')}
+                          </CardDescription>
+                        </div>
+                        <div className="w-10 h-10 bg-orange-500/20 rounded-lg flex items-center justify-center">
+                          <Users className="w-5 h-5 text-orange-500" />
+                        </div>
+                      </div>
+                    </CardHeader>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </TabsContent>
+        </Tabs>
       </main>
 
       {/* Add Vehicle Dialog */}
       <Dialog open={showAddVehicle} onOpenChange={setShowAddVehicle}>
-        <DialogContent className="bg-slate-800 border-slate-700 text-white">
+        <DialogContent className="bg-slate-800 border-slate-700 text-white max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Yeni Araç Ekle</DialogTitle>
             <DialogDescription className="text-slate-400">
-              Araç bilgilerini doldurun
+              Araç bilgilerini doldurun (* zorunlu alanlar)
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>Marka *</Label>
               <Select value={newVehicle.brand} onValueChange={handleBrandChange}>
                 <SelectTrigger className="bg-slate-700/50 border-slate-600" data-testid="brand-select">
                   <SelectValue placeholder="Marka seçin" />
                 </SelectTrigger>
-                <SelectContent className="bg-slate-800 border-slate-700">
+                <SelectContent className="bg-slate-800 border-slate-700 max-h-60">
                   {brands.map((brand) => (
                     <SelectItem key={brand} value={brand} data-testid={`brand-option-${brand}`}>
                       {brand}
@@ -303,7 +521,7 @@ const Dashboard = ({ onLogout }) => {
                 <SelectTrigger className="bg-slate-700/50 border-slate-600" data-testid="model-select">
                   <SelectValue placeholder="Model seçin" />
                 </SelectTrigger>
-                <SelectContent className="bg-slate-800 border-slate-700">
+                <SelectContent className="bg-slate-800 border-slate-700 max-h-60">
                   {models.map((model) => (
                     <SelectItem key={model} value={model}>
                       {model}
@@ -313,7 +531,7 @@ const Dashboard = ({ onLogout }) => {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Yıl (Opsiyonel)</Label>
+              <Label>Yıl</Label>
               <Input
                 type="number"
                 value={newVehicle.year}
@@ -325,7 +543,25 @@ const Dashboard = ({ onLogout }) => {
               />
             </div>
             <div className="space-y-2">
-              <Label>Plaka (Opsiyonel)</Label>
+              <Label>Araç Tipi</Label>
+              <Select
+                value={newVehicle.vehicle_type}
+                onValueChange={(value) => setNewVehicle({ ...newVehicle, vehicle_type: value })}
+              >
+                <SelectTrigger className="bg-slate-700/50 border-slate-600" data-testid="vehicle-type-select">
+                  <SelectValue placeholder="Araç tipi seçin" />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-800 border-slate-700 max-h-60">
+                  {vehicleTypes.map((type) => (
+                    <SelectItem key={type} value={type}>
+                      {type}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Plaka</Label>
               <Input
                 type="text"
                 value={newVehicle.license_plate}
@@ -333,6 +569,28 @@ const Dashboard = ({ onLogout }) => {
                 className="bg-slate-700/50 border-slate-600"
                 placeholder="34 ABC 123"
                 data-testid="license-plate-input"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Motor No</Label>
+              <Input
+                type="text"
+                value={newVehicle.engine_no}
+                onChange={(e) => setNewVehicle({ ...newVehicle, engine_no: e.target.value })}
+                className="bg-slate-700/50 border-slate-600"
+                placeholder="Motor numarası"
+                data-testid="engine-no-input"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Şase No</Label>
+              <Input
+                type="text"
+                value={newVehicle.chassis_no}
+                onChange={(e) => setNewVehicle({ ...newVehicle, chassis_no: e.target.value })}
+                className="bg-slate-700/50 border-slate-600"
+                placeholder="Şase numarası"
+                data-testid="chassis-no-input"
               />
             </div>
             <div className="space-y-2">
