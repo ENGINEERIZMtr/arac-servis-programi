@@ -146,12 +146,18 @@ const VehicleDetails = ({ onLogout }) => {
   const handleUpdateMaintenance = async () => {
     if (!editingRecord) return;
 
+    if (!newMaintenance.performed_by || newMaintenance.performed_by.trim() === '') {
+      toast.error('Bakım ve Kontrolü Sağlayan Kişi zorunludur');
+      return;
+    }
+
     setIsLoading(true);
     try {
       await axios.put(`${API}/maintenance/${editingRecord.id}`, {
         km_at_maintenance: parseInt(newMaintenance.km_at_maintenance),
         operations: selectedOperations,
         labor_cost: parseFloat(newMaintenance.labor_cost) || 0,
+        performed_by: newMaintenance.performed_by.trim(),
         notes: newMaintenance.notes || null,
       });
 
@@ -162,6 +168,7 @@ const VehicleDetails = ({ onLogout }) => {
       setNewMaintenance({
         km_at_maintenance: 0,
         labor_cost: 0,
+        performed_by: '',
         notes: '',
       });
       fetchMaintenanceRecords();
