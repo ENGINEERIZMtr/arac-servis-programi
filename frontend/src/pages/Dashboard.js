@@ -441,6 +441,115 @@ const Dashboard = ({ onLogout }) => {
             )}
           </TabsContent>
 
+          {/* Vehicle Search Tab */}
+          <TabsContent value="search" className="space-y-6">
+            <div className="space-y-4">
+              <h2 className="text-2xl font-bold text-white" style={{ fontFamily: 'Space Grotesk' }}>
+                Araç Arama
+              </h2>
+              <div className="flex gap-4">
+                <Input
+                  type="text"
+                  placeholder="Plaka ile ara (örn: 34 ABC 123)"
+                  value={searchQuery}
+                  onChange={(e) => handleSearchVehicles(e.target.value)}
+                  className="flex-1 bg-slate-700/50 border-slate-600 text-white"
+                  data-testid="search-input"
+                />
+                <Button
+                  onClick={() => handleSearchVehicles(searchQuery)}
+                  className="bg-orange-500 hover:bg-orange-600"
+                  data-testid="search-button"
+                >
+                  <Search className="w-4 h-4 mr-2" />
+                  Ara
+                </Button>
+              </div>
+            </div>
+
+            {searchQuery && searchResults.length === 0 ? (
+              <Card className="glass border-slate-700/50 text-center py-12">
+                <CardContent>
+                  <Search className="w-16 h-16 text-slate-600 mx-auto mb-4" />
+                  <h3 className="text-xl font-semibold text-white mb-2">Araç bulunamadı</h3>
+                  <p className="text-slate-400">"{searchQuery}" plakalı araç bulunamadı</p>
+                </CardContent>
+              </Card>
+            ) : searchResults.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {searchResults.map((vehicle) => {
+                  const reminder = reminders.find((r) => r.vehicle_id === vehicle.id);
+                  return (
+                    <Card
+                      key={vehicle.id}
+                      className="card cursor-pointer group"
+                      onClick={() => navigate(`/vehicle/${vehicle.id}`)}
+                      data-testid="search-result-card"
+                    >
+                      <CardHeader>
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <CardTitle className="text-white text-xl mb-1">
+                              {vehicle.brand} {vehicle.model}
+                            </CardTitle>
+                            <CardDescription className="text-slate-400">
+                              {vehicle.license_plate || 'Plaka yok'}
+                              {vehicle.year && ` • ${vehicle.year}`}
+                              {vehicle.vehicle_type && ` • ${vehicle.vehicle_type}`}
+                            </CardDescription>
+                          </div>
+                          <div className="w-12 h-12 bg-orange-500/20 rounded-lg flex items-center justify-center">
+                            <Car className="w-6 h-6 text-orange-500" />
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-3">
+                          <div className="flex justify-between items-center">
+                            <span className="text-slate-400">Mevcut KM</span>
+                            <span className="text-white font-semibold">
+                              {vehicle.current_km.toLocaleString()} km
+                            </span>
+                          </div>
+                          {reminder && (
+                            <div className="pt-3 border-t border-slate-700">
+                              <div className="flex items-center justify-between text-sm">
+                                <span className="text-slate-400">Sonraki Bakım</span>
+                                <span
+                                  className={`font-semibold ${
+                                    reminder.warning_level === 'urgent'
+                                      ? 'text-red-400'
+                                      : reminder.warning_level === 'warning'
+                                      ? 'text-yellow-400'
+                                      : 'text-green-400'
+                                  }`}
+                                >
+                                  {reminder.next_maintenance_km.toLocaleString()} km
+                                </span>
+                              </div>
+                            </div>
+                          )}
+                          <div className="flex items-center justify-end text-orange-500 text-sm font-medium group-hover:translate-x-1 transition-transform">
+                            Detayları Gör
+                            <ArrowRight className="w-4 h-4 ml-1" />
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+            ) : (
+              <Card className="glass border-slate-700/50 text-center py-12">
+                <CardContent>
+                  <Search className="w-16 h-16 text-slate-600 mx-auto mb-4" />
+                  <h3 className="text-xl font-semibold text-white mb-2">Araç Arama</h3>
+                  <p className="text-slate-400">Plaka numarasını girerek araç arayın</p>
+                </CardContent>
+              </Card>
+            )}
+          </TabsContent>
+
           {/* Maintenance History Tab */}
           <TabsContent value="maintenance" className="space-y-6">
             <h2 className="text-2xl font-bold text-white mb-6" style={{ fontFamily: 'Space Grotesk' }}>
