@@ -46,7 +46,11 @@ const VehicleDetails = ({ onLogout }) => {
     try {
       const response = await axios.get(`${API}/vehicles/${vehicleId}`);
       setVehicle(response.data);
-      setNewMaintenance({ ...newMaintenance, km_at_maintenance: response.data.current_km });
+      // Set current km as default for maintenance
+      setNewMaintenance(prev => ({ 
+        ...prev, 
+        km_at_maintenance: response.data.current_km 
+      }));
     } catch (error) {
       toast.error('Araç bilgileri yüklenemedi');
       navigate('/dashboard');
