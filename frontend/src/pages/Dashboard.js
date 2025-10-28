@@ -176,6 +176,22 @@ const Dashboard = ({ onLogout }) => {
     }
   };
 
+  const handleSearchVehicles = async (query) => {
+    setSearchQuery(query);
+    if (!query || query.trim() === '') {
+      setSearchResults([]);
+      return;
+    }
+
+    try {
+      const response = await axios.get(`${API}/vehicles/search/${query}`);
+      setSearchResults(response.data);
+    } catch (error) {
+      console.error('Arama başarısız', error);
+      setSearchResults([]);
+    }
+  };
+
   const handleBrandChange = (brand) => {
     setNewVehicle({ ...newVehicle, brand, model: '' });
     fetchModels(brand);
