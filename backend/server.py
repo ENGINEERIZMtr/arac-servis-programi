@@ -518,17 +518,27 @@ async def get_vehicles(user_id: str = Depends(get_current_user)):
 
 @api_router.get("/vehicles/search/{license_plate}")
 async def search_vehicle_by_plate(license_plate: str, user_id: str = Depends(get_current_user)):
-    """Search vehicles by license plate"""
-    vehicles = await db.vehicles.find({
-        "user_id": user_id,
-        "license_plate": {"$regex": license_plate, "$options": "i"}
-    }, {"_id": 0}).to_list(1000)
+    """Search vehicles by license plate (case-insensitive, whitespace-insensitive)"""
+    # Normalize search query: remove spaces and convert to uppercase
+    normalized_search = license_plate.replace(" ", "").upper()
     
+    # Get all user vehicles
+    vehicles = await db.vehicles.find({"user_id": user_id}, {"_id": 0}).to_list(1000)
+    
+    # Filter vehicles by normalized plate matching
+    matching_vehicles = []
     for vehicle in vehicles:
-        if isinstance(vehicle.get('created_at'), str):
-            vehicle['created_at'] = datetime.fromisoformat(vehicle['created_at'])
+        if vehicle.get('license_plate'):
+            # Normalize existing plate
+            normalized_plate = vehicle['license_plate'].replace(" ", "").upper()
+            # Check if search query is in the normalized plate
+            if normalized_search in normalized_plate:
+                # Convert datetime if needed
+                if isinstance(vehicle.get('created_at'), str):
+                    vehicle['created_at'] = datetime.fromisoformat(vehicle['created_at'])
+                matching_vehicles.append(vehicle)
     
-    return vehicles
+    return matching_vehicles
 
 @api_router.get("/vehicles/{vehicle_id}", response_model=Vehicle)
 async def get_vehicle(vehicle_id: str, user_id: str = Depends(get_current_user)):
