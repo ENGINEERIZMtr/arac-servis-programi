@@ -368,65 +368,93 @@ const Dashboard = ({ onLogout }) => {
                 </CardContent>
               </Card>
             ) : (
-              <div className="space-y-4">
-                {allMaintenanceRecords.map((record) => (
-                  <Card key={record.id} className="card" data-testid="maintenance-history-card">
-                    <CardHeader>
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-2">
-                            <Car className="w-5 h-5 text-orange-500" />
-                            <CardTitle className="text-white text-lg">
-                              {record.vehicle_brand} {record.vehicle_model}
-                              {record.vehicle_license_plate && ` • ${record.vehicle_license_plate}`}
-                            </CardTitle>
-                          </div>
-                          <div className="flex items-center gap-2 text-slate-400">
-                            <Calendar className="w-4 h-4" />
-                            <span className="text-sm">
-                              {new Date(record.date).toLocaleDateString('tr-TR', {
-                                year: 'numeric',
-                                month: 'long',
-                                day: 'numeric',
-                              })}
-                            </span>
-                            <span className="mx-2">•</span>
-                            <span className="font-semibold">{record.km_at_maintenance.toLocaleString()} km</span>
-                            {record.labor_cost > 0 && (
-                              <>
-                                <span className="mx-2">•</span>
-                                <DollarSign className="w-4 h-4 text-orange-400" />
-                                <span className="text-orange-400">{record.labor_cost.toLocaleString()} ₺</span>
-                              </>
-                            )}
-                          </div>
-                        </div>
+              <div className="space-y-8">
+                {Object.entries(categorizedMaintenance).map(([category, vehicleData]) => (
+                  <div key={category} className="space-y-4">
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="w-10 h-10 bg-orange-500/20 rounded-lg flex items-center justify-center">
+                        <Car className="w-5 h-5 text-orange-500" />
                       </div>
-                    </CardHeader>
-                    <CardContent>
-                      {record.operations && record.operations.length > 0 && (
-                        <div className="mb-3">
-                          <h4 className="text-sm font-semibold text-slate-400 mb-2">Yapılan İşlemler:</h4>
-                          <div className="flex flex-wrap gap-2">
-                            {record.operations.map((op, idx) => (
-                              <span
-                                key={idx}
-                                className="px-3 py-1 bg-orange-500/20 text-orange-300 rounded-full text-sm"
-                              >
-                                {op}
-                              </span>
-                            ))}
-                          </div>
+                      <div>
+                        <h3 className="text-xl font-bold text-white" style={{ fontFamily: 'Space Grotesk' }}>
+                          {category}
+                        </h3>
+                        <p className="text-sm text-slate-400">
+                          {vehicleData.length} araç • {vehicleData.reduce((sum, v) => sum + v.records.length, 0)} bakım kaydı
+                        </p>
+                      </div>
+                    </div>
+
+                    {vehicleData.map(({ vehicle, records }) => (
+                      <div key={vehicle.id} className="space-y-3">
+                        <div className="flex items-center gap-2 px-4 py-2 bg-slate-800/50 rounded-lg">
+                          <span className="text-orange-400 font-semibold">
+                            {vehicle.license_plate || 'Plaka Yok'}
+                          </span>
+                          <span className="text-slate-500">•</span>
+                          <span className="text-slate-400 text-sm">
+                            {vehicle.year && `${vehicle.year} • `}
+                            {vehicle.vehicle_type}
+                          </span>
+                          <span className="text-slate-500">•</span>
+                          <span className="text-slate-300 text-sm">{records.length} bakım</span>
                         </div>
-                      )}
-                      {record.notes && (
-                        <div className="mt-3 pt-3 border-t border-slate-700">
-                          <h4 className="text-sm font-semibold text-slate-400 mb-1">Notlar:</h4>
-                          <p className="text-slate-300 text-sm">{record.notes}</p>
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
+
+                        {records.map((record) => (
+                          <Card key={record.id} className="card ml-6" data-testid="maintenance-history-card">
+                            <CardHeader>
+                              <div className="flex items-start justify-between">
+                                <div className="flex-1">
+                                  <div className="flex items-center gap-2 text-slate-400">
+                                    <Calendar className="w-4 h-4" />
+                                    <span className="text-sm">
+                                      {new Date(record.date).toLocaleDateString('tr-TR', {
+                                        year: 'numeric',
+                                        month: 'long',
+                                        day: 'numeric',
+                                      })}
+                                    </span>
+                                    <span className="mx-2">•</span>
+                                    <span className="font-semibold text-white">{record.km_at_maintenance.toLocaleString()} km</span>
+                                    {record.labor_cost > 0 && (
+                                      <>
+                                        <span className="mx-2">•</span>
+                                        <DollarSign className="w-4 h-4 text-orange-400" />
+                                        <span className="text-orange-400">{record.labor_cost.toLocaleString()} ₺</span>
+                                      </>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            </CardHeader>
+                            <CardContent>
+                              {record.operations && record.operations.length > 0 && (
+                                <div className="mb-3">
+                                  <h4 className="text-sm font-semibold text-slate-400 mb-2">Yapılan İşlemler:</h4>
+                                  <div className="flex flex-wrap gap-2">
+                                    {record.operations.map((op, idx) => (
+                                      <span
+                                        key={idx}
+                                        className="px-3 py-1 bg-orange-500/20 text-orange-300 rounded-full text-sm"
+                                      >
+                                        {op}
+                                      </span>
+                                    ))}
+                                  </div>
+                                </div>
+                              )}
+                              {record.notes && (
+                                <div className="mt-3 pt-3 border-t border-slate-700">
+                                  <h4 className="text-sm font-semibold text-slate-400 mb-1">Notlar:</h4>
+                                  <p className="text-slate-300 text-sm">{record.notes}</p>
+                                </div>
+                              )}
+                            </CardContent>
+                          </Card>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
                 ))}
               </div>
             )}
