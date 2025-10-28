@@ -29,6 +29,7 @@ const Dashboard = ({ onLogout }) => {
   const [showMaintenanceDetail, setShowMaintenanceDetail] = useState(false);
   const [selectedVehicleDetails, setSelectedVehicleDetails] = useState(null);
   const [expandedVehicles, setExpandedVehicles] = useState({});
+  const [expandedCategories, setExpandedCategories] = useState({});
   const [newVehicle, setNewVehicle] = useState({
     brand: '',
     model: '',
