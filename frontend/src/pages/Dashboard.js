@@ -591,17 +591,28 @@ const Dashboard = ({ onLogout }) => {
 
                     {vehicleData.map(({ vehicle, records }) => (
                       <div key={vehicle.id} className="space-y-3">
-                        <div className="flex items-center gap-2 px-4 py-2 bg-slate-800/50 rounded-lg">
-                          <span className="text-orange-400 font-semibold">
-                            {vehicle.license_plate || 'Plaka Yok'}
-                          </span>
-                          <span className="text-slate-500">•</span>
-                          <span className="text-slate-400 text-sm">
-                            {vehicle.year && `${vehicle.year} • `}
-                            {vehicle.vehicle_type}
-                          </span>
-                          <span className="text-slate-500">•</span>
-                          <span className="text-slate-300 text-sm">{records.length} bakım</span>
+                        <div className="flex items-center justify-between px-4 py-2 bg-slate-800/50 rounded-lg">
+                          <div className="flex items-center gap-2">
+                            <span className="text-orange-400 font-semibold">
+                              {vehicle.license_plate || 'Plaka Yok'}
+                            </span>
+                            <span className="text-slate-500">•</span>
+                            <span className="text-slate-400 text-sm">
+                              {vehicle.year && `${vehicle.year} • `}
+                              {vehicle.vehicle_type}
+                            </span>
+                            <span className="text-slate-500">•</span>
+                            <span className="text-slate-300 text-sm">{records.length} bakım</span>
+                          </div>
+                          <Button
+                            onClick={() => handleShowMaintenanceDetail(vehicle, records)}
+                            variant="outline"
+                            size="sm"
+                            className="border-orange-500 text-orange-400 hover:bg-orange-500/20"
+                            data-testid="show-maintenance-detail-button"
+                          >
+                            Bakım Geçmişini Göster
+                          </Button>
                         </div>
 
                         {records.map((record) => (
