@@ -722,6 +722,43 @@ async def get_public_vehicle(qr_token: str):
         maintenance_records=records
     )
 
+# ==================== Admin/User Management Routes ====================
+
+@api_router.get("/users")
+async def get_all_users(user_id: str = Depends(get_current_user)):
+    """Get all registered users (for admin/user management)"""
+    users = await db.users.find({}, {"_id": 0, "password_hash": 0}).to_list(1000)
+    for user in users:
+        if isinstance(user.get('created_at'), str):
+            user['created_at'] = datetime.fromisoformat(user['created_at'])
+    return users
+
+# ==================== All Maintenance Records ====================
+
+@api_router.get("/maintenance/all")
+async def get_all_maintenance_records(user_id: str = Depends(get_current_user)):
+    """Get all maintenance records with vehicle info for the current user"""
+    vehicles = await db.vehicles.find({"user_id": user_id}, {"_id": 0}).to_list(1000)
+    
+    all_records = []
+    for vehicle in vehicles:
+        records = await db.maintenance_records.find({"vehicle_id": vehicle['id']}, {"_id": 0}).to_list(1000)
+        for record in records:
+            if isinstance(record.get('date'), str):
+                record['date'] = datetime.fromisoformat(record['date'])
+            if isinstance(record.get('created_at'), str):
+                record['created_at'] = datetime.fromisoformat(record['created_at'])
+            
+            # Add vehicle info to the record
+            record['vehicle_brand'] = vehicle['brand']
+            record['vehicle_model'] = vehicle['model']
+            record['vehicle_license_plate'] = vehicle.get('license_plate')
+            all_records.append(record)
+    
+    # Sort by date descending
+    all_records.sort(key=lambda x: x['date'], reverse=True)
+    return all_records
+
 # Include the router in the main app
 app.include_router(api_router)
 
