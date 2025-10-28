@@ -429,9 +429,12 @@ async def create_maintenance(maintenance_data: MaintenanceCreate, user_id: str =
     if not vehicle:
         raise HTTPException(status_code=404, detail="Araç bulunamadı")
     
-    maintenance = MaintenanceRecord(**maintenance_data.model_dump())
-    if maintenance_data.date:
-        maintenance.date = maintenance_data.date
+    # Create maintenance record with proper date handling
+    maintenance_dict = maintenance_data.model_dump()
+    if not maintenance_dict.get('date'):
+        maintenance_dict['date'] = datetime.now(timezone.utc)
+    
+    maintenance = MaintenanceRecord(**maintenance_dict)
     
     maintenance_dict = maintenance.model_dump()
     maintenance_dict['date'] = maintenance_dict['date'].isoformat()
