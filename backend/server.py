@@ -482,14 +482,20 @@ async def get_maintenance_operations():
 
 @api_router.post("/vehicles", response_model=Vehicle)
 async def create_vehicle(vehicle_data: VehicleCreate, user_id: str = Depends(get_current_user)):
-    # Check if license plate already exists for this user
+    # Check if license plate already exists for this user (case-insensitive, whitespace-insensitive)
     if vehicle_data.license_plate:
-        existing_vehicle = await db.vehicles.find_one({
-            "user_id": user_id,
-            "license_plate": vehicle_data.license_plate
-        })
-        if existing_vehicle:
-            raise HTTPException(status_code=400, detail="Plaka Daha Önceden Eklenmiş.")
+        # Normalize: remove spaces and convert to uppercase
+        normalized_plate = vehicle_data.license_plate.replace(" ", "").upper()
+        
+        # Get all vehicles for this user
+        user_vehicles = await db.vehicles.find({"user_id": user_id}, {"_id": 0, "license_plate": 1}).to_list(1000)
+        
+        # Check if any existing plate matches (normalized)
+        for existing_vehicle in user_vehicles:
+            if existing_vehicle.get('license_plate'):
+                existing_normalized = existing_vehicle['license_plate'].replace(" ", "").upper()
+                if existing_normalized == normalized_plate:
+                    raise HTTPException(status_code=400, detail="Plaka Daha Önceden Eklenmiş.")
     
     vehicle = Vehicle(
         user_id=user_id,
