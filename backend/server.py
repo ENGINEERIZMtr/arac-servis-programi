@@ -265,6 +265,9 @@ class VehicleUpdate(BaseModel):
     model: Optional[str] = None
     year: Optional[int] = None
     license_plate: Optional[str] = None
+    vehicle_type: Optional[str] = None
+    engine_no: Optional[str] = None
+    chassis_no: Optional[str] = None
     current_km: Optional[int] = None
 
 class MaintenanceRecord(BaseModel):
