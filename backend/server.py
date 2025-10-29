@@ -809,17 +809,40 @@ async def get_public_vehicle(qr_token: str):
 # ==================== Admin/User Management Routes ====================
 
 @api_router.get("/users")
-async def get_all_users(user_id: str = Depends(get_current_user)):
-    """Get all registered users (for admin/user management)"""
+async def get_all_users(admin_user: dict = Depends(require_admin)):
+    """Get all registered users (admin only)"""
     users = await db.users.find({}, {"_id": 0, "password_hash": 0}).to_list(1000)
     for user in users:
         if isinstance(user.get('created_at'), str):
             user['created_at'] = datetime.fromisoformat(user['created_at'])
     return users
 
+@api_router.post("/users/create", response_model=User)
+async def create_user(user_data: UserRegister, admin_user: dict = Depends(require_admin)):
+    """Create a new user (admin only)"""
+    # Check if user exists
+    existing_user = await db.users.find_one({"email": user_data.email})
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Bu e-posta adresi zaten kullanılıyor")
+    
+    # Hash password
+    password_hash = bcrypt.hashpw(user_data.password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+    
+    # Create user
+    user = User(
+        email=user_data.email,
+        password_hash=password_hash
+    )
+    
+    user_dict = user.model_dump()
+    user_dict['created_at'] = user_dict['created_at'].isoformat()
+    await db.users.insert_one(user_dict)
+    
+    return user
+
 @api_router.delete("/users/{user_id}")
-async def delete_user(user_id: str, current_user_id: str = Depends(get_current_user)):
-    """Delete a user and all their associated data"""
+async def delete_user(user_id: str, admin_user: dict = Depends(require_admin)):
+    """Delete a user and all their associated data (admin only)"""
     # Find user
     user = await db.users.find_one({"id": user_id})
     if not user:
