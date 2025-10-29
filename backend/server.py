@@ -363,10 +363,23 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
 
 async def require_admin(current_user: dict = Depends(get_current_user)):
     """Require admin privileges"""
-    if current_user["email"] not in ADMIN_EMAILS:
+    # Check if user is in database and has is_admin flag or is in ADMIN_EMAILS
+    user = await db.users.find_one({"email": current_user["email"]})
+    is_admin = (user and user.get("is_admin", False)) or (current_user["email"] in ADMIN_EMAILS)
+    
+    if not is_admin:
         raise HTTPException(
             status_code=403, 
             detail="Bu işlem için yetkiniz yok. Sadece admin kullanıcılar erişebilir."
+        )
+    return current_user
+
+async def require_owner(current_user: dict = Depends(get_current_user)):
+    """Require owner privileges (can manage users and admins)"""
+    if current_user["email"] not in OWNER_EMAILS:
+        raise HTTPException(
+            status_code=403, 
+            detail="Bu işlem için yetkiniz yok. Sadece sistem yöneticileri erişebilir."
         )
     return current_user
 
