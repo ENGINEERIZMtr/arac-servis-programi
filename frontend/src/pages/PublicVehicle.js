@@ -78,16 +78,18 @@ const PublicVehicle = () => {
       <main className="max-w-4xl mx-auto px-4 py-8">
         {/* Contact Button */}
         <div className="mb-8">
-          <a href="tel:+905392486466">
+          <a href={`tel:${vehicleData.service_phone || '+905392486466'}`}>
             <Button
               className="w-full bg-orange-500 hover:bg-orange-600 text-white py-6 text-lg font-bold"
               data-testid="call-service-button"
             >
               <Phone className="w-5 h-5 mr-2" />
-              SERVISI ARA TUNCER OTO
+              SERVISI ARA {(vehicleData.service_name || 'TUNCER OTO').toUpperCase()}
             </Button>
           </a>
-          <p className="text-center text-slate-400 text-sm mt-2">+90 539 248 64 66</p>
+          <p className="text-center text-slate-400 text-sm mt-2">
+            {vehicleData.service_phone || '+90 539 248 64 66'}
+          </p>
         </div>
 
         {/* Maintenance Records */}
