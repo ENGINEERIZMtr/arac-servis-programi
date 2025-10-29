@@ -24,12 +24,17 @@ const Dashboard = ({ onLogout }) => {
   const [vehicleTypes, setVehicleTypes] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [showAddVehicle, setShowAddVehicle] = useState(false);
+  const [showAddUser, setShowAddUser] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [showMaintenanceDetail, setShowMaintenanceDetail] = useState(false);
   const [selectedVehicleDetails, setSelectedVehicleDetails] = useState(null);
   const [expandedVehicles, setExpandedVehicles] = useState({});
   const [expandedCategories, setExpandedCategories] = useState({});
+  const [newUser, setNewUser] = useState({
+    email: '',
+    password: ''
+  });
   const [newVehicle, setNewVehicle] = useState({
     brand: '',
     model: '',
@@ -41,6 +46,11 @@ const Dashboard = ({ onLogout }) => {
     service_name: '',
     current_km: 0,
   });
+
+  // Admin email list
+  const ADMIN_EMAILS = ['sercan_70_3@msn.com', 'sercan.senyurt@outlook.com'];
+  const currentUserEmail = localStorage.getItem('email');
+  const isAdmin = ADMIN_EMAILS.includes(currentUserEmail);
 
   useEffect(() => {
     fetchVehicles();
