@@ -119,11 +119,40 @@ const Dashboard = ({ onLogout }) => {
   };
 
   const fetchUsers = async () => {
+    if (!isAdmin) return;
     try {
       const response = await axios.get(`${API}/users`);
       setUsers(response.data);
     } catch (error) {
       console.error('Kullanıcılar yüklenemedi', error);
+      if (error.response?.status === 403) {
+        toast.error('Bu işlem için yetkiniz yok');
+      }
+    }
+  };
+
+  const handleAddUser = async () => {
+    if (!newUser.email || !newUser.password) {
+      toast.error('Email ve şifre zorunludur');
+      return;
+    }
+
+    if (newUser.password.length < 6) {
+      toast.error('Şifre en az 6 karakter olmalıdır');
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      await axios.post(`${API}/users/create`, newUser);
+      toast.success('Kullanıcı başarıyla eklendi');
+      setShowAddUser(false);
+      setNewUser({ email: '', password: '' });
+      fetchUsers();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Kullanıcı eklenemedi');
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -137,7 +166,7 @@ const Dashboard = ({ onLogout }) => {
       toast.success('Kullanıcı silindi');
       fetchUsers();
     } catch (error) {
-      toast.error('Kullanıcı silinemedi');
+      toast.error(error.response?.data?.detail || 'Kullanıcı silinemedi');
     }
   };
 
