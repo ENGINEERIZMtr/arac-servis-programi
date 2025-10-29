@@ -1406,6 +1406,30 @@ const Dashboard = ({ onLogout }) => {
               />
               <p className="text-xs text-slate-400">Boş bırakırsanız şifre değişmez</p>
             </div>
+            <div className="space-y-2">
+              <Label>Servis Adı</Label>
+              <Input
+                type="text"
+                value={editUserForm.service_name}
+                onChange={(e) => setEditUserForm({ ...editUserForm, service_name: e.target.value })}
+                placeholder="Örn: TUNCER OTO"
+                className="bg-slate-700/50 border-slate-600"
+                data-testid="edit-user-service-name-input"
+              />
+              <p className="text-xs text-slate-400">QR kod ekranında görünecek servis adı</p>
+            </div>
+            <div className="space-y-2">
+              <Label>Servis Telefon Numarası</Label>
+              <Input
+                type="tel"
+                value={editUserForm.service_phone}
+                onChange={(e) => setEditUserForm({ ...editUserForm, service_phone: e.target.value })}
+                placeholder="Örn: +905392486466"
+                className="bg-slate-700/50 border-slate-600"
+                data-testid="edit-user-service-phone-input"
+              />
+              <p className="text-xs text-slate-400">QR kod ekranında görünecek telefon numarası</p>
+            </div>
             <div className="flex items-center space-x-2 p-4 bg-slate-700/30 rounded-lg border border-slate-600">
               <Checkbox
                 id="is-admin"
@@ -1430,7 +1454,7 @@ const Dashboard = ({ onLogout }) => {
               onClick={() => {
                 setShowEditUser(false);
                 setEditingUser(null);
-                setEditUserForm({ email: '', password: '', is_admin: false });
+                setEditUserForm({ email: '', password: '', is_admin: false, service_name: '', service_phone: '' });
               }}
               className="text-slate-400"
               data-testid="cancel-edit-user-button"
