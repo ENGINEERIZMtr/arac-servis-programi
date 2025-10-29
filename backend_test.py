@@ -384,6 +384,120 @@ class VehicleMaintenanceAPITester:
         
         return success
 
+    # ==================== Vehicle Search Tests ====================
+    
+    def test_vehicle_search(self):
+        """Test vehicle search by license plate"""
+        if not self.vehicle_id:
+            self.log_test("Vehicle Search", False, error="No vehicle ID available")
+            return False
+            
+        # Test exact search
+        success, response, status = self.make_request(
+            'GET', 'vehicles/search/34 UPD 456',
+            expected_status=200
+        )
+        
+        if success and isinstance(response, list) and len(response) > 0:
+            self.log_test("Vehicle Search - Exact", True, f"Found {len(response)} vehicles")
+        else:
+            self.log_test("Vehicle Search - Exact", False, error=f"Status: {status}, Response: {response}")
+        
+        # Test partial search (case insensitive)
+        success2, response2, status2 = self.make_request(
+            'GET', 'vehicles/search/upd',
+            expected_status=200
+        )
+        
+        if success2 and isinstance(response2, list) and len(response2) > 0:
+            self.log_test("Vehicle Search - Partial", True, f"Found {len(response2)} vehicles with partial match")
+        else:
+            self.log_test("Vehicle Search - Partial", False, error=f"Status: {status2}, Response: {response2}")
+        
+        return success and success2
+
+    def test_duplicate_prevention(self):
+        """Test duplicate license plate prevention"""
+        # Try to create vehicle with same license plate
+        duplicate_vehicle_data = {
+            "brand": "Honda",
+            "model": "Civic",
+            "year": 2021,
+            "license_plate": "34 UPD 456",  # Same as updated vehicle
+            "current_km": 30000
+        }
+        
+        success, response, status = self.make_request(
+            'POST', 'vehicles',
+            data=duplicate_vehicle_data,
+            expected_status=400  # Should fail with 400
+        )
+        
+        if not success and status == 400:
+            self.log_test("Duplicate Prevention", True, "Duplicate license plate correctly rejected")
+        else:
+            self.log_test("Duplicate Prevention", False, error=f"Expected 400 error, got Status: {status}, Response: {response}")
+        
+        return not success and status == 400
+
+    def test_get_maintenance_operations(self):
+        """Test getting available maintenance operations"""
+        success, response, status = self.make_request(
+            'GET', 'maintenance/operations',
+            expected_status=200
+        )
+        
+        if success and 'operations' in response and len(response['operations']) > 0:
+            self.log_test("Get Maintenance Operations", True, f"Found {len(response['operations'])} operations")
+        else:
+            self.log_test("Get Maintenance Operations", False, error=f"Status: {status}, Response: {response}")
+        
+        return success
+
+    def test_get_vehicle_types(self):
+        """Test getting vehicle types"""
+        success, response, status = self.make_request(
+            'GET', 'vehicles/types',
+            expected_status=200
+        )
+        
+        if success and 'types' in response and len(response['types']) > 0:
+            self.log_test("Get Vehicle Types", True, f"Found {len(response['types'])} vehicle types")
+        else:
+            self.log_test("Get Vehicle Types", False, error=f"Status: {status}, Response: {response}")
+        
+        return success
+
+    def test_get_all_maintenance_records(self):
+        """Test getting all maintenance records for user"""
+        success, response, status = self.make_request(
+            'GET', 'maintenance/all',
+            expected_status=200
+        )
+        
+        if success and isinstance(response, list):
+            self.log_test("Get All Maintenance Records", True, f"Found {len(response)} total maintenance records")
+        else:
+            self.log_test("Get All Maintenance Records", False, error=f"Status: {status}, Response: {response}")
+        
+        return success
+
+    # ==================== User Management Tests ====================
+    
+    def test_get_all_users(self):
+        """Test getting all users (user management)"""
+        success, response, status = self.make_request(
+            'GET', 'users',
+            expected_status=200
+        )
+        
+        if success and isinstance(response, list) and len(response) > 0:
+            self.log_test("Get All Users", True, f"Found {len(response)} users")
+        else:
+            self.log_test("Get All Users", False, error=f"Status: {status}, Response: {response}")
+        
+        return success
+
     # ==================== Public Tests ====================
     
     def test_public_vehicle_view(self):
