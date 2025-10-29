@@ -870,8 +870,9 @@ async def delete_user(user_id: str, admin_user: dict = Depends(require_admin)):
 # ==================== All Maintenance Records ====================
 
 @api_router.get("/maintenance/all")
-async def get_all_maintenance_records(user_id: str = Depends(get_current_user)):
+async def get_all_maintenance_records(current_user: dict = Depends(get_current_user)):
     """Get all maintenance records with vehicle info for the current user"""
+    user_id = current_user["user_id"]
     vehicles = await db.vehicles.find({"user_id": user_id}, {"_id": 0}).to_list(1000)
     
     all_records = []
