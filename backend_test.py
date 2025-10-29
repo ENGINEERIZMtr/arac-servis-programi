@@ -433,12 +433,12 @@ class VehicleMaintenanceAPITester:
             expected_status=400  # Should fail with 400
         )
         
-        if not success and status == 400:
+        if status == 400 and 'detail' in response and 'Plaka Daha Önceden Eklenmiş' in response['detail']:
             self.log_test("Duplicate Prevention", True, "Duplicate license plate correctly rejected")
+            return True
         else:
-            self.log_test("Duplicate Prevention", False, error=f"Expected 400 error, got Status: {status}, Response: {response}")
-        
-        return not success and status == 400
+            self.log_test("Duplicate Prevention", False, error=f"Expected 400 error with duplicate message, got Status: {status}, Response: {response}")
+            return False
 
     def test_get_maintenance_operations(self):
         """Test getting available maintenance operations"""
