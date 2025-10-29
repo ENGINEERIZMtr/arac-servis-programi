@@ -532,8 +532,9 @@ async def get_vehicles(current_user: dict = Depends(get_current_user)):
     return vehicles
 
 @api_router.get("/vehicles/search/{license_plate}")
-async def search_vehicle_by_plate(license_plate: str, user_id: str = Depends(get_current_user)):
+async def search_vehicle_by_plate(license_plate: str, current_user: dict = Depends(get_current_user)):
     """Search vehicles by license plate (case-insensitive, whitespace-insensitive)"""
+    user_id = current_user["user_id"]
     # Normalize search query: remove spaces and convert to uppercase
     normalized_search = license_plate.replace(" ", "").upper()
     
@@ -556,7 +557,8 @@ async def search_vehicle_by_plate(license_plate: str, user_id: str = Depends(get
     return matching_vehicles
 
 @api_router.get("/vehicles/{vehicle_id}", response_model=Vehicle)
-async def get_vehicle(vehicle_id: str, user_id: str = Depends(get_current_user)):
+async def get_vehicle(vehicle_id: str, current_user: dict = Depends(get_current_user)):
+    user_id = current_user["user_id"]
     vehicle = await db.vehicles.find_one({"id": vehicle_id, "user_id": user_id}, {"_id": 0})
     if not vehicle:
         raise HTTPException(status_code=404, detail="Araç bulunamadı")
@@ -566,7 +568,8 @@ async def get_vehicle(vehicle_id: str, user_id: str = Depends(get_current_user))
     return vehicle
 
 @api_router.put("/vehicles/{vehicle_id}", response_model=Vehicle)
-async def update_vehicle(vehicle_id: str, vehicle_data: VehicleUpdate, user_id: str = Depends(get_current_user)):
+async def update_vehicle(vehicle_id: str, vehicle_data: VehicleUpdate, current_user: dict = Depends(get_current_user)):
+    user_id = current_user["user_id"]
     # Check if vehicle exists and belongs to user
     vehicle = await db.vehicles.find_one({"id": vehicle_id, "user_id": user_id})
     if not vehicle:
@@ -587,7 +590,8 @@ async def update_vehicle(vehicle_id: str, vehicle_data: VehicleUpdate, user_id: 
     return updated_vehicle
 
 @api_router.delete("/vehicles/{vehicle_id}")
-async def delete_vehicle(vehicle_id: str, user_id: str = Depends(get_current_user)):
+async def delete_vehicle(vehicle_id: str, current_user: dict = Depends(get_current_user)):
+    user_id = current_user["user_id"]
     result = await db.vehicles.delete_one({"id": vehicle_id, "user_id": user_id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Araç bulunamadı")
