@@ -336,6 +336,8 @@ class PublicVehicleView(BaseModel):
     year: Optional[int]
     license_plate: Optional[str]
     maintenance_records: List[MaintenanceRecord]
+    service_name: Optional[str] = None
+    service_phone: Optional[str] = None
 
 # ==================== Helper Functions ====================
 
