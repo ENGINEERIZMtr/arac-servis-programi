@@ -908,51 +908,72 @@ const Dashboard = ({ onLogout }) => {
           </TabsContent>
 
           {/* Users Tab */}
-          <TabsContent value="users" className="space-y-6">
-            <h2 className="text-2xl font-bold text-white mb-6" style={{ fontFamily: 'Space Grotesk' }}>
-              Kayıtlı Kullanıcılar
-            </h2>
-
-            {users.length === 0 ? (
-              <Card className="glass border-slate-700/50 text-center py-12">
-                <CardContent>
-                  <Users className="w-16 h-16 text-slate-600 mx-auto mb-4" />
-                  <h3 className="text-xl font-semibold text-white mb-2">Kullanıcı bulunamadı</h3>
-                </CardContent>
-              </Card>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {users.map((user) => (
-                  <Card key={user.id} className="card" data-testid="user-card">
-                    <CardHeader>
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1">
-                          <CardTitle className="text-white text-lg mb-1">{user.email}</CardTitle>
-                          <CardDescription className="text-slate-400 text-sm">
-                            Kayıt Tarihi: {new Date(user.created_at).toLocaleDateString('tr-TR')}
-                          </CardDescription>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <div className="w-10 h-10 bg-orange-500/20 rounded-lg flex items-center justify-center">
-                            <Users className="w-5 h-5 text-orange-500" />
-                          </div>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleDeleteUser(user.id)}
-                            className="text-red-400 hover:text-red-300 hover:bg-red-500/10"
-                            data-testid="delete-user-button"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                        </div>
-                      </div>
-                    </CardHeader>
-                  </Card>
-                ))}
+          {isAdmin && (
+            <TabsContent value="users" className="space-y-6">
+              <div className="flex items-center justify-between">
+                <h2 className="text-2xl font-bold text-white" style={{ fontFamily: 'Space Grotesk' }}>
+                  Kayıtlı Kullanıcılar
+                </h2>
+                <Button
+                  onClick={() => setShowAddUser(true)}
+                  className="bg-orange-500 hover:bg-orange-600"
+                  data-testid="add-user-button"
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  Yeni Kullanıcı Ekle
+                </Button>
               </div>
-            )}
-          </TabsContent>
+
+              {users.length === 0 ? (
+                <Card className="glass border-slate-700/50 text-center py-12">
+                  <CardContent>
+                    <Users className="w-16 h-16 text-slate-600 mx-auto mb-4" />
+                    <h3 className="text-xl font-semibold text-white mb-2">Kullanıcı bulunamadı</h3>
+                    <p className="text-slate-400 mb-6">İlk kullanıcıyı ekleyerek başlayın</p>
+                    <Button
+                      onClick={() => setShowAddUser(true)}
+                      className="bg-orange-500 hover:bg-orange-600"
+                      data-testid="add-first-user-button"
+                    >
+                      <Plus className="w-4 h-4 mr-2" />
+                      Kullanıcı Ekle
+                    </Button>
+                  </CardContent>
+                </Card>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {users.map((user) => (
+                    <Card key={user.id} className="card" data-testid="user-card">
+                      <CardHeader>
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <CardTitle className="text-white text-lg mb-1">{user.email}</CardTitle>
+                            <CardDescription className="text-slate-400 text-sm">
+                              Kayıt Tarihi: {new Date(user.created_at).toLocaleDateString('tr-TR')}
+                            </CardDescription>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <div className="w-10 h-10 bg-orange-500/20 rounded-lg flex items-center justify-center">
+                              <Users className="w-5 h-5 text-orange-500" />
+                            </div>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleDeleteUser(user.id)}
+                              className="text-red-400 hover:text-red-300 hover:bg-red-500/10"
+                              data-testid="delete-user-button"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      </CardHeader>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </TabsContent>
+          )}
         </Tabs>
       </main>
 
