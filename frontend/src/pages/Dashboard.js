@@ -1324,6 +1324,30 @@ const Dashboard = ({ onLogout }) => {
               />
               <p className="text-xs text-slate-400">Şifre en az 6 karakter olmalıdır</p>
             </div>
+            <div className="space-y-2">
+              <Label>Servis Adı</Label>
+              <Input
+                type="text"
+                value={newUser.service_name}
+                onChange={(e) => setNewUser({ ...newUser, service_name: e.target.value })}
+                placeholder="Örn: TUNCER OTO"
+                className="bg-slate-700/50 border-slate-600"
+                data-testid="new-user-service-name-input"
+              />
+              <p className="text-xs text-slate-400">QR kod ekranında görünecek servis adı</p>
+            </div>
+            <div className="space-y-2">
+              <Label>Servis Telefon Numarası</Label>
+              <Input
+                type="tel"
+                value={newUser.service_phone}
+                onChange={(e) => setNewUser({ ...newUser, service_phone: e.target.value })}
+                placeholder="Örn: +905392486466"
+                className="bg-slate-700/50 border-slate-600"
+                data-testid="new-user-service-phone-input"
+              />
+              <p className="text-xs text-slate-400">QR kod ekranında görünecek telefon numarası</p>
+            </div>
           </div>
           <DialogFooter>
             <Button
