@@ -165,6 +165,47 @@ const Dashboard = ({ onLogout }) => {
     }
   };
 
+  const handleEditUser = (user) => {
+    setEditingUser(user);
+    setEditUserForm({
+      email: user.email,
+      password: '',
+      is_admin: user.is_admin || false
+    });
+    setShowEditUser(true);
+  };
+
+  const handleUpdateUser = async () => {
+    if (!editUserForm.email) {
+      toast.error('Email zorunludur');
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const updateData = { email: editUserForm.email, is_admin: editUserForm.is_admin };
+      if (editUserForm.password) {
+        if (editUserForm.password.length < 6) {
+          toast.error('Şifre en az 6 karakter olmalıdır');
+          setIsLoading(false);
+          return;
+        }
+        updateData.password = editUserForm.password;
+      }
+
+      await axios.put(`${API}/users/${editingUser.id}`, updateData);
+      toast.success('Kullanıcı başarıyla güncellendi');
+      setShowEditUser(false);
+      setEditingUser(null);
+      setEditUserForm({ email: '', password: '', is_admin: false });
+      fetchUsers();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Kullanıcı güncellenemedi');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const handleDeleteUser = async (userId) => {
     if (!window.confirm('Bu kullanıcıyı ve tüm verilerini silmek istediğinize emin misiniz?')) {
       return;
