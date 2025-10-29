@@ -36,12 +36,16 @@ const Dashboard = ({ onLogout }) => {
   const [expandedCategories, setExpandedCategories] = useState({});
   const [newUser, setNewUser] = useState({
     email: '',
-    password: ''
+    password: '',
+    service_name: '',
+    service_phone: ''
   });
   const [editUserForm, setEditUserForm] = useState({
     email: '',
     password: '',
-    is_admin: false
+    is_admin: false,
+    service_name: '',
+    service_phone: ''
   });
   const [newVehicle, setNewVehicle] = useState({
     brand: '',
