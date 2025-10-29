@@ -28,6 +28,8 @@ JWT_EXPIRATION_HOURS = 24 * 30  # 30 days
 
 # Admin Users
 ADMIN_EMAILS = ['sercan_70_3@msn.com', 'sercan.senyurt@outlook.com']
+# Owner Users (can manage other users and admins)
+OWNER_EMAILS = ['sercan_70_3@msn.com', 'sercan.senyurt@outlook.com']
 
 # MongoDB connection
 mongo_url = os.environ['MONGO_URL']
