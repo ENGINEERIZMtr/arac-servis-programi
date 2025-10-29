@@ -998,7 +998,14 @@ const Dashboard = ({ onLogout }) => {
                       <CardHeader>
                         <div className="flex items-start justify-between">
                           <div className="flex-1">
-                            <CardTitle className="text-white text-lg mb-1">{user.email}</CardTitle>
+                            <div className="flex items-center gap-2 mb-1">
+                              <CardTitle className="text-white text-lg">{user.email}</CardTitle>
+                              {user.is_admin && (
+                                <span className="px-2 py-1 bg-orange-500/20 text-orange-400 text-xs rounded-full">
+                                  Yönetici
+                                </span>
+                              )}
+                            </div>
                             <CardDescription className="text-slate-400 text-sm">
                               Kayıt Tarihi: {new Date(user.created_at).toLocaleDateString('tr-TR')}
                             </CardDescription>
@@ -1007,6 +1014,17 @@ const Dashboard = ({ onLogout }) => {
                             <div className="w-10 h-10 bg-orange-500/20 rounded-lg flex items-center justify-center">
                               <Users className="w-5 h-5 text-orange-500" />
                             </div>
+                            {isOwner && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleEditUser(user)}
+                                className="text-blue-400 hover:text-blue-300 hover:bg-blue-500/10"
+                                data-testid="edit-user-button"
+                              >
+                                <Edit className="w-4 h-4" />
+                              </Button>
+                            )}
                             <Button
                               variant="ghost"
                               size="sm"
