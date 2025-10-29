@@ -1337,6 +1337,82 @@ const Dashboard = ({ onLogout }) => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Edit User Dialog */}
+      <Dialog open={showEditUser} onOpenChange={setShowEditUser}>
+        <DialogContent className="bg-slate-800 border-slate-700 text-white max-w-md">
+          <DialogHeader>
+            <DialogTitle>Kullanıcı Düzenle</DialogTitle>
+            <DialogDescription className="text-slate-400">
+              Kullanıcı bilgilerini güncelleyin
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Email *</Label>
+              <Input
+                type="email"
+                value={editUserForm.email}
+                onChange={(e) => setEditUserForm({ ...editUserForm, email: e.target.value })}
+                placeholder="ornek@email.com"
+                className="bg-slate-700/50 border-slate-600"
+                data-testid="edit-user-email-input"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Yeni Şifre (opsiyonel)</Label>
+              <Input
+                type="password"
+                value={editUserForm.password}
+                onChange={(e) => setEditUserForm({ ...editUserForm, password: e.target.value })}
+                placeholder="Değiştirmek için girin"
+                className="bg-slate-700/50 border-slate-600"
+                data-testid="edit-user-password-input"
+              />
+              <p className="text-xs text-slate-400">Boş bırakırsanız şifre değişmez</p>
+            </div>
+            <div className="flex items-center space-x-2 p-4 bg-slate-700/30 rounded-lg border border-slate-600">
+              <Checkbox
+                id="is-admin"
+                checked={editUserForm.is_admin}
+                onCheckedChange={(checked) => setEditUserForm({ ...editUserForm, is_admin: checked })}
+                className="border-slate-500"
+                data-testid="edit-user-admin-checkbox"
+              />
+              <div className="flex-1">
+                <Label htmlFor="is-admin" className="text-white font-semibold cursor-pointer">
+                  Yönetici Yap
+                </Label>
+                <p className="text-xs text-slate-400">
+                  Yönetici kullanıcılar tüm kullanıcıları görüntüleyebilir ve yönetebilir
+                </p>
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setShowEditUser(false);
+                setEditingUser(null);
+                setEditUserForm({ email: '', password: '', is_admin: false });
+              }}
+              className="text-slate-400"
+              data-testid="cancel-edit-user-button"
+            >
+              İptal
+            </Button>
+            <Button
+              onClick={handleUpdateUser}
+              className="bg-orange-500 hover:bg-orange-600"
+              disabled={isLoading}
+              data-testid="submit-edit-user-button"
+            >
+              {isLoading ? 'Güncelleniyor...' : 'Güncelle'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
