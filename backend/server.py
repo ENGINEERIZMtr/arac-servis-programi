@@ -344,13 +344,23 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
         token = credentials.credentials
         payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
         user_id = payload.get('user_id')
+        email = payload.get('email')
         if not user_id:
             raise HTTPException(status_code=401, detail="Geçersiz token")
-        return user_id
+        return {"user_id": user_id, "email": email}
     except jwt.ExpiredSignatureError:
         raise HTTPException(status_code=401, detail="Token süresi dolmuş")
     except jwt.InvalidTokenError:
         raise HTTPException(status_code=401, detail="Geçersiz token")
+
+async def require_admin(current_user: dict = Depends(get_current_user)):
+    """Require admin privileges"""
+    if current_user["email"] not in ADMIN_EMAILS:
+        raise HTTPException(
+            status_code=403, 
+            detail="Bu işlem için yetkiniz yok. Sadece admin kullanıcılar erişebilir."
+        )
+    return current_user
 
 def generate_qr_code(data: str) -> str:
     """Generate QR code and return as base64 encoded string"""
