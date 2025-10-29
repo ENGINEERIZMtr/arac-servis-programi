@@ -58,8 +58,11 @@ const Dashboard = ({ onLogout }) => {
     fetchBrands();
     fetchVehicleTypes();
     fetchAllMaintenanceRecords();
-    fetchUsers();
-  }, []);
+    // Only fetch users if admin
+    if (isAdmin) {
+      fetchUsers();
+    }
+  }, [isAdmin]);
 
   const fetchVehicles = async () => {
     try {
