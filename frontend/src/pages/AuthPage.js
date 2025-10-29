@@ -250,7 +250,6 @@ const AuthPage = ({ onLogin }) => {
                 </form>
               </CardContent>
             </Card>
-        </Card>
       </div>
     </div>
   );
