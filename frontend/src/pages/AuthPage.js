@@ -34,8 +34,6 @@ const AuthPage = ({ onLogin }) => {
     }
   };
 
- 
-
   const handleForgotPassword = async (e) => {
     e.preventDefault();
     setIsLoading(true);
