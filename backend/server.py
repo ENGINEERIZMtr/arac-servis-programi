@@ -861,6 +861,47 @@ async def create_user(user_data: UserRegister, admin_user: dict = Depends(requir
     
     return user
 
+@api_router.put("/users/{user_id}", response_model=User)
+async def update_user(user_id: str, user_data: UserUpdate, owner_user: dict = Depends(require_owner)):
+    """Update a user (owner only)"""
+    # Find user
+    user = await db.users.find_one({"id": user_id})
+    if not user:
+        raise HTTPException(status_code=404, detail="Kullanıcı bulunamadı")
+    
+    # Prepare update data
+    update_data = {}
+    
+    if user_data.email is not None:
+        # Check if email is already taken by another user
+        existing_user = await db.users.find_one({"email": user_data.email, "id": {"$ne": user_id}})
+        if existing_user:
+            raise HTTPException(status_code=400, detail="Bu e-posta adresi zaten kullanılıyor")
+        update_data["email"] = user_data.email
+    
+    if user_data.password is not None:
+        # Hash new password
+        password_hash = bcrypt.hashpw(user_data.password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+        update_data["password_hash"] = password_hash
+    
+    if user_data.is_admin is not None:
+        update_data["is_admin"] = user_data.is_admin
+    
+    if update_data:
+        await db.users.update_one(
+            {"id": user_id},
+            {"$set": update_data}
+        )
+    
+    # Get updated user
+    updated_user = await db.users.find_one({"id": user_id}, {"_id": 0, "password_hash": 0})
+    if isinstance(updated_user.get('created_at'), str):
+        updated_user['created_at'] = datetime.fromisoformat(updated_user['created_at'])
+    
+    # Return with password_hash for model validation
+    updated_user['password_hash'] = user.get('password_hash', '')
+    return User(**updated_user)
+
 @api_router.delete("/users/{user_id}")
 async def delete_user(user_id: str, admin_user: dict = Depends(require_admin)):
     """Delete a user and all their associated data (admin only)"""
