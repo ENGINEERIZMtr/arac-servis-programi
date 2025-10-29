@@ -211,16 +211,22 @@ class User(BaseModel):
     email: EmailStr
     password_hash: str
     is_admin: bool = False
+    service_name: Optional[str] = None
+    service_phone: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class UserRegister(BaseModel):
     email: EmailStr
     password: str
+    service_name: Optional[str] = None
+    service_phone: Optional[str] = None
 
 class UserUpdate(BaseModel):
     email: Optional[EmailStr] = None
     password: Optional[str] = None
     is_admin: Optional[bool] = None
+    service_name: Optional[str] = None
+    service_phone: Optional[str] = None
 
 class UserLogin(BaseModel):
     email: EmailStr
