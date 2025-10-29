@@ -252,63 +252,7 @@ const AuthPage = ({ onLogin }) => {
                 </form>
               </CardContent>
             </Card>
-          </TabsContent>
-
-          <TabsContent value="register">
-            <Card className="glass border-slate-700/50">
-              <CardHeader>
-                <CardTitle className="text-white">Kayıt Ol</CardTitle>
-                <CardDescription className="text-slate-400">Yeni hesap oluşturun</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={handleRegister} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="register-email" className="text-slate-300">Email</Label>
-                    <Input
-                      id="register-email"
-                      name="email"
-                      type="email"
-                      placeholder="ornek@email.com"
-                      required
-                      className="bg-slate-800/50 border-slate-600 text-white"
-                      data-testid="register-email-input"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="register-password" className="text-slate-300">Şifre</Label>
-                    <Input
-                      id="register-password"
-                      name="password"
-                      type="password"
-                      required
-                      className="bg-slate-800/50 border-slate-600 text-white"
-                      data-testid="register-password-input"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="register-confirm" className="text-slate-300">Şifre Tekrar</Label>
-                    <Input
-                      id="register-confirm"
-                      name="confirmPassword"
-                      type="password"
-                      required
-                      className="bg-slate-800/50 border-slate-600 text-white"
-                      data-testid="register-confirm-password-input"
-                    />
-                  </div>
-                  <Button
-                    type="submit"
-                    className="w-full bg-orange-500 hover:bg-orange-600"
-                    disabled={isLoading}
-                    data-testid="register-submit-button"
-                  >
-                    {isLoading ? 'Kayıt yapılıyor...' : 'Kayıt Ol'}
-                  </Button>
-                </form>
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
+        </Card>
       </div>
     </div>
   );
