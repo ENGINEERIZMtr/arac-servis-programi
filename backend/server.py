@@ -707,25 +707,39 @@ async def get_reminders(user_id: str = Depends(get_current_user)):
         last_maintenance = await db.maintenance_records.find_one(
             {"vehicle_id": vehicle['id']},
             {"_id": 0},
-            sort=[("km_at_maintenance", -1)]
+            sort=[("date", -1)]  # Sort by date instead of km
         )
         
         if last_maintenance:
             last_km = last_maintenance['km_at_maintenance']
+            last_date = last_maintenance['date']
+            if isinstance(last_date, str):
+                last_date = datetime.fromisoformat(last_date)
         else:
             last_km = 0
+            last_date = None
         
         current_km = vehicle.get('current_km', 0)
         km_since_last = current_km - last_km
-        next_maintenance_km = last_km + 8000
+        next_maintenance_km = last_km + 10000  # Changed from 8000 to 10000
         
-        # Determine warning level
-        if km_since_last >= 8000:
+        # Determine warning level based on both KM and DATE
+        warning_level = "ok"
+        
+        # Check KM criteria (10000 km)
+        if km_since_last >= 10000:
             warning_level = "urgent"
-        elif km_since_last >= 7000:
+        elif km_since_last >= 9000:
             warning_level = "warning"
-        else:
-            warning_level = "ok"
+        
+        # Check DATE criteria (12 months)
+        if last_date:
+            months_since_last = (datetime.now(timezone.utc) - last_date).days / 30.44  # Average days per month
+            if months_since_last >= 12:
+                warning_level = "urgent"
+            elif months_since_last >= 11:
+                if warning_level == "ok":
+                    warning_level = "warning"
         
         reminders.append(ReminderResponse(
             vehicle_id=vehicle['id'],
