@@ -210,6 +210,9 @@ backend:
       - working: true
         agent: "main"
         comment: "List and delete users functionality"
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: User management working. List all users endpoint functional. Delete user functionality working with proper cascade deletion of vehicles and maintenance records."
 
 frontend:
   - task: "Authentication UI"
