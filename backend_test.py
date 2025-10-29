@@ -308,8 +308,9 @@ class VehicleMaintenanceAPITester:
         maintenance_data = {
             "vehicle_id": self.vehicle_id,
             "km_at_maintenance": 55000,
-            "operations": ["Yağ değişimi", "Fren kontrolü"],
+            "operations": ["Motor Yağı Değişimi", "Fren Balatası Ön Değişimi"],
             "labor_cost": 250.50,
+            "performed_by": "Ahmet Usta - Oto Servis",
             "notes": "Rutin bakım yapıldı"
         }
         
