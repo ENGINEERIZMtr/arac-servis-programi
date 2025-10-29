@@ -180,6 +180,9 @@ backend:
       - working: true
         agent: "main"
         comment: "Reminders calculated based on 10000km or 12 months"
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Reminder logic working correctly. Triggers urgent warnings for vehicles >10000km OR >12 months since last maintenance. Warning levels (ok, warning, urgent) calculated properly."
 
   - task: "Vehicle Search API"
     implemented: true
