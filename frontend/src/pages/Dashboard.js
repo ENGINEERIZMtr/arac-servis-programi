@@ -1354,7 +1354,7 @@ const Dashboard = ({ onLogout }) => {
               variant="ghost"
               onClick={() => {
                 setShowAddUser(false);
-                setNewUser({ email: '', password: '' });
+                setNewUser({ email: '', password: '', service_name: '', service_phone: '' });
               }}
               className="text-slate-400"
               data-testid="cancel-add-user-button"
