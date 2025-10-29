@@ -577,18 +577,27 @@ class VehicleMaintenanceAPITester:
         print("\n🚗 Vehicle Management Tests")
         self.test_get_brands()
         self.test_get_models()
+        self.test_get_vehicle_types()
         self.test_create_vehicle()
         self.test_get_vehicles()
         self.test_get_vehicle_details()
         self.test_update_vehicle()
         self.test_get_vehicle_qr()
+        self.test_vehicle_search()
+        self.test_duplicate_prevention()
         
         # Maintenance Tests
         print("\n🔧 Maintenance Management Tests")
+        self.test_get_maintenance_operations()
         self.test_create_maintenance()
         self.test_get_maintenance_records()
+        self.test_get_all_maintenance_records()
         self.test_get_reminders()
         self.test_update_maintenance()
+        
+        # User Management Tests
+        print("\n👥 User Management Tests")
+        self.test_get_all_users()
         
         # Public Tests
         print("\n🌐 Public Access Tests")
