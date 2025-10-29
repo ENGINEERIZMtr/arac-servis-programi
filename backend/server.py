@@ -494,7 +494,8 @@ async def get_maintenance_operations():
     return {"operations": MAINTENANCE_OPERATIONS}
 
 @api_router.post("/vehicles", response_model=Vehicle)
-async def create_vehicle(vehicle_data: VehicleCreate, user_id: str = Depends(get_current_user)):
+async def create_vehicle(vehicle_data: VehicleCreate, current_user: dict = Depends(get_current_user)):
+    user_id = current_user["user_id"]
     # Check if license plate already exists for this user (case-insensitive, whitespace-insensitive)
     if vehicle_data.license_plate:
         # Normalize: remove spaces and convert to uppercase
@@ -522,7 +523,8 @@ async def create_vehicle(vehicle_data: VehicleCreate, user_id: str = Depends(get
     return vehicle
 
 @api_router.get("/vehicles", response_model=List[Vehicle])
-async def get_vehicles(user_id: str = Depends(get_current_user)):
+async def get_vehicles(current_user: dict = Depends(get_current_user)):
+    user_id = current_user["user_id"]
     vehicles = await db.vehicles.find({"user_id": user_id}, {"_id": 0}).to_list(1000)
     for vehicle in vehicles:
         if isinstance(vehicle.get('created_at'), str):
