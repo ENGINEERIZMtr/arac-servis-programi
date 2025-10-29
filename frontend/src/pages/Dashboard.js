@@ -47,10 +47,12 @@ const Dashboard = ({ onLogout }) => {
     current_km: 0,
   });
 
-  // Admin email list
+  // Admin and Owner email lists
   const ADMIN_EMAILS = ['sercan_70_3@msn.com', 'sercan.senyurt@outlook.com'];
+  const OWNER_EMAILS = ['sercan_70_3@msn.com', 'sercan.senyurt@outlook.com'];
   const currentUserEmail = localStorage.getItem('email');
   const isAdmin = ADMIN_EMAILS.includes(currentUserEmail);
+  const isOwner = OWNER_EMAILS.includes(currentUserEmail);
 
   useEffect(() => {
     fetchVehicles();
