@@ -25,6 +25,8 @@ const Dashboard = ({ onLogout }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [showAddVehicle, setShowAddVehicle] = useState(false);
   const [showAddUser, setShowAddUser] = useState(false);
+  const [showEditUser, setShowEditUser] = useState(false);
+  const [editingUser, setEditingUser] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [showMaintenanceDetail, setShowMaintenanceDetail] = useState(false);
@@ -34,6 +36,11 @@ const Dashboard = ({ onLogout }) => {
   const [newUser, setNewUser] = useState({
     email: '',
     password: ''
+  });
+  const [editUserForm, setEditUserForm] = useState({
+    email: '',
+    password: '',
+    is_admin: false
   });
   const [newVehicle, setNewVehicle] = useState({
     brand: '',
