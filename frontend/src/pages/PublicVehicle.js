@@ -84,12 +84,9 @@ const PublicVehicle = () => {
               data-testid="call-service-button"
             >
               <Phone className="w-5 h-5 mr-2" />
-              SERVISI ARA {(vehicleData.service_name || 'TUNCER OTO').toUpperCase()}
+              Servisi Ara {vehicleData.service_name || 'Tuncer Oto'}
             </Button>
           </a>
-          <p className="text-center text-slate-400 text-sm mt-2">
-            {vehicleData.service_phone || '+90 539 248 64 66'}
-          </p>
         </div>
 
         {/* Maintenance Records */}
