@@ -858,7 +858,9 @@ async def create_user(user_data: UserRegister, admin_user: dict = Depends(requir
     # Create user
     user = User(
         email=user_data.email,
-        password_hash=password_hash
+        password_hash=password_hash,
+        service_name=user_data.service_name,
+        service_phone=user_data.service_phone
     )
     
     user_dict = user.model_dump()
