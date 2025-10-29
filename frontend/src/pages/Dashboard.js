@@ -190,7 +190,12 @@ const Dashboard = ({ onLogout }) => {
 
     setIsLoading(true);
     try {
-      const updateData = { email: editUserForm.email, is_admin: editUserForm.is_admin };
+      const updateData = { 
+        email: editUserForm.email, 
+        is_admin: editUserForm.is_admin,
+        service_name: editUserForm.service_name,
+        service_phone: editUserForm.service_phone
+      };
       if (editUserForm.password) {
         if (editUserForm.password.length < 6) {
           toast.error('Şifre en az 6 karakter olmalıdır');
@@ -204,7 +209,7 @@ const Dashboard = ({ onLogout }) => {
       toast.success('Kullanıcı başarıyla güncellendi');
       setShowEditUser(false);
       setEditingUser(null);
-      setEditUserForm({ email: '', password: '', is_admin: false });
+      setEditUserForm({ email: '', password: '', is_admin: false, service_name: '', service_phone: '' });
       fetchUsers();
     } catch (error) {
       toast.error(error.response?.data?.detail || 'Kullanıcı güncellenemedi');
