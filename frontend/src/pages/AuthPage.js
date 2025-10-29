@@ -226,28 +226,21 @@ const AuthPage = ({ onLogin }) => {
           <p className="text-slate-400">Araçlarınızı profesyonelce yönetin</p>
         </div>
 
-        <Tabs defaultValue="login" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 bg-slate-800/50">
-            <TabsTrigger value="login" className="data-[state=active]:bg-orange-500" data-testid="login-tab">Giriş Yap</TabsTrigger>
-            <TabsTrigger value="register" className="data-[state=active]:bg-orange-500" data-testid="register-tab">Kayıt Ol</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="login">
-            <Card className="glass border-slate-700/50">
-              <CardHeader>
-                <CardTitle className="text-white">Giriş Yap</CardTitle>
-                <CardDescription className="text-slate-400">Hesabınıza giriş yapın</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={handleLogin} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="login-email" className="text-slate-300">Email</Label>
-                    <Input
-                      id="login-email"
-                      name="email"
-                      type="email"
-                      placeholder="ornek@email.com"
-                      required
+        <Card className="glass border-slate-700/50">
+          <CardHeader>
+            <CardTitle className="text-white">Giriş Yap</CardTitle>
+            <CardDescription className="text-slate-400">Hesabınıza giriş yapın</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleLogin} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="login-email" className="text-slate-300">Email</Label>
+                <Input
+                  id="login-email"
+                  name="email"
+                  type="email"
+                  placeholder="ornek@email.com"
+                  required
                       className="bg-slate-800/50 border-slate-600 text-white"
                       data-testid="login-email-input"
                     />
