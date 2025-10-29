@@ -817,6 +817,11 @@ async def get_public_vehicle(qr_token: str):
     if not vehicle:
         raise HTTPException(status_code=404, detail="Araç bulunamadı")
     
+    # Get vehicle owner's service info
+    user = await db.users.find_one({"id": vehicle['user_id']}, {"_id": 0, "service_name": 1, "service_phone": 1})
+    service_name = user.get('service_name') if user else None
+    service_phone = user.get('service_phone') if user else None
+    
     # Get maintenance records
     records = await db.maintenance_records.find({"vehicle_id": vehicle['id']}, {"_id": 0}).to_list(1000)
     for record in records:
@@ -832,7 +837,9 @@ async def get_public_vehicle(qr_token: str):
         model=vehicle['model'],
         year=vehicle.get('year'),
         license_plate=vehicle.get('license_plate'),
-        maintenance_records=records
+        maintenance_records=records,
+        service_name=service_name,
+        service_phone=service_phone
     )
 
 # ==================== Admin/User Management Routes ====================
