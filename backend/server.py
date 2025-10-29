@@ -895,6 +895,12 @@ async def update_user(user_id: str, user_data: UserUpdate, owner_user: dict = De
     if user_data.is_admin is not None:
         update_data["is_admin"] = user_data.is_admin
     
+    if user_data.service_name is not None:
+        update_data["service_name"] = user_data.service_name
+    
+    if user_data.service_phone is not None:
+        update_data["service_phone"] = user_data.service_phone
+    
     if update_data:
         await db.users.update_one(
             {"id": user_id},
