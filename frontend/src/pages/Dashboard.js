@@ -161,7 +161,7 @@ const Dashboard = ({ onLogout }) => {
       await axios.post(`${API}/users/create`, newUser);
       toast.success('Kullanıcı başarıyla eklendi');
       setShowAddUser(false);
-      setNewUser({ email: '', password: '' });
+      setNewUser({ email: '', password: '', service_name: '', service_phone: '' });
       fetchUsers();
     } catch (error) {
       toast.error(error.response?.data?.detail || 'Kullanıcı eklenemedi');
@@ -175,7 +175,9 @@ const Dashboard = ({ onLogout }) => {
     setEditUserForm({
       email: user.email,
       password: '',
-      is_admin: user.is_admin || false
+      is_admin: user.is_admin || false,
+      service_name: user.service_name || '',
+      service_phone: user.service_phone || ''
     });
     setShowEditUser(true);
   };
