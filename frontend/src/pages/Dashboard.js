@@ -1210,6 +1210,64 @@ const Dashboard = ({ onLogout }) => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Add User Dialog */}
+      <Dialog open={showAddUser} onOpenChange={setShowAddUser}>
+        <DialogContent className="bg-slate-800 border-slate-700 text-white max-w-md">
+          <DialogHeader>
+            <DialogTitle>Yeni Kullanıcı Ekle</DialogTitle>
+            <DialogDescription className="text-slate-400">
+              Kullanıcı bilgilerini doldurun (* zorunlu alanlar)
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Email *</Label>
+              <Input
+                type="email"
+                value={newUser.email}
+                onChange={(e) => setNewUser({ ...newUser, email: e.target.value })}
+                placeholder="ornek@email.com"
+                className="bg-slate-700/50 border-slate-600"
+                data-testid="new-user-email-input"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Şifre *</Label>
+              <Input
+                type="password"
+                value={newUser.password}
+                onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
+                placeholder="En az 6 karakter"
+                className="bg-slate-700/50 border-slate-600"
+                data-testid="new-user-password-input"
+              />
+              <p className="text-xs text-slate-400">Şifre en az 6 karakter olmalıdır</p>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setShowAddUser(false);
+                setNewUser({ email: '', password: '' });
+              }}
+              className="text-slate-400"
+              data-testid="cancel-add-user-button"
+            >
+              İptal
+            </Button>
+            <Button
+              onClick={handleAddUser}
+              className="bg-orange-500 hover:bg-orange-600"
+              disabled={isLoading}
+              data-testid="submit-add-user-button"
+            >
+              {isLoading ? 'Ekleniyor...' : 'Ekle'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
