@@ -34,31 +34,7 @@ const AuthPage = ({ onLogin }) => {
     }
   };
 
-  const handleRegister = async (e) => {
-    e.preventDefault();
-    setIsLoading(true);
-
-    const formData = new FormData(e.target);
-    const email = formData.get('email');
-    const password = formData.get('password');
-    const confirmPassword = formData.get('confirmPassword');
-
-    if (password !== confirmPassword) {
-      toast.error('Şifreler eşleşmiyor');
-      setIsLoading(false);
-      return;
-    }
-
-    try {
-      const response = await axios.post(`${API}/auth/register`, { email, password });
-      toast.success('Kayıt başarılı!');
-      onLogin(response.data.token, response.data.email);
-    } catch (error) {
-      toast.error(error.response?.data?.detail || 'Kayıt başarısız');
-    } finally {
-      setIsLoading(false);
-    }
-  };
+ 
 
   const handleForgotPassword = async (e) => {
     e.preventDefault();
