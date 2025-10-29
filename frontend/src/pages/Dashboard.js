@@ -30,13 +30,6 @@ const Dashboard = ({ onLogout }) => {
   const [selectedVehicleDetails, setSelectedVehicleDetails] = useState(null);
   const [expandedVehicles, setExpandedVehicles] = useState({});
   const [expandedCategories, setExpandedCategories] = useState({});
-  const [showContactForm, setShowContactForm] = useState(false);
-  const [contactForm, setContactForm] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: ''
-  });
   const [newVehicle, setNewVehicle] = useState({
     brand: '',
     model: '',
