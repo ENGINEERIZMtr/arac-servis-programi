@@ -415,7 +415,9 @@ async def register(user_data: UserRegister):
     # Create user
     user = User(
         email=user_data.email,
-        password_hash=hash_password(user_data.password)
+        password_hash=hash_password(user_data.password),
+        service_name=user_data.service_name,
+        service_phone=user_data.service_phone
     )
     
     user_dict = user.model_dump()
