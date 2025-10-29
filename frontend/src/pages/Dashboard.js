@@ -306,15 +306,32 @@ const Dashboard = ({ onLogout }) => {
               <p className="text-sm text-slate-400">{localStorage.getItem('email')}</p>
             </div>
           </div>
-          <Button
-            variant="ghost"
-            className="text-slate-400 hover:text-white"
-            onClick={onLogout}
-            data-testid="logout-button"
-          >
-            <LogOut className="w-4 h-4 mr-2" />
-            Çıkış
-          </Button>
+          <div className="flex items-center gap-3">
+            <Button
+              variant="default"
+              className="bg-blue-500 hover:bg-blue-600 text-white"
+              onClick={() => {
+                const subject = encodeURIComponent('İletişim Formu');
+                const body = encodeURIComponent(
+                  'Adınız: \n\nE-posta Adresiniz: \n\nKonu: \n\nİletiniz (tercihe bağlı): \n\n'
+                );
+                window.location.href = `mailto:sercan_70_3@msn.com?subject=${subject}&body=${body}`;
+              }}
+              data-testid="contact-button"
+            >
+              <Mail className="w-4 h-4 mr-2" />
+              İletişim
+            </Button>
+            <Button
+              variant="ghost"
+              className="text-slate-400 hover:text-white"
+              onClick={onLogout}
+              data-testid="logout-button"
+            >
+              <LogOut className="w-4 h-4 mr-2" />
+              Çıkış
+            </Button>
+          </div>
         </div>
       </header>
 
