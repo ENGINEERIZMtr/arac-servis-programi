@@ -589,7 +589,7 @@ async def get_vehicle_qr(vehicle_id: str, user_id: str = Depends(get_current_use
         raise HTTPException(status_code=404, detail="Araç bulunamadı")
     
     # Generate QR code URL
-    frontend_url = os.environ.get('FRONTEND_URL', 'https://bakim-takip-1.preview.emergentagent.com')
+    frontend_url = os.environ.get('FRONTEND_URL', 'https://carmaint-reminder.preview.emergentagent.com')
     qr_url = f"{frontend_url}/public/vehicle/{vehicle['qr_token']}"
     
     qr_code_image = generate_qr_code(qr_url)
