@@ -602,7 +602,8 @@ async def delete_vehicle(vehicle_id: str, current_user: dict = Depends(get_curre
     return {"message": "Araç silindi"}
 
 @api_router.get("/vehicles/{vehicle_id}/qr")
-async def get_vehicle_qr(vehicle_id: str, user_id: str = Depends(get_current_user)):
+async def get_vehicle_qr(vehicle_id: str, current_user: dict = Depends(get_current_user)):
+    user_id = current_user["user_id"]
     vehicle = await db.vehicles.find_one({"id": vehicle_id, "user_id": user_id}, {"_id": 0})
     if not vehicle:
         raise HTTPException(status_code=404, detail="Araç bulunamadı")
@@ -622,7 +623,8 @@ async def get_vehicle_qr(vehicle_id: str, user_id: str = Depends(get_current_use
 # ==================== Maintenance Routes ====================
 
 @api_router.post("/maintenance", response_model=MaintenanceRecord)
-async def create_maintenance(maintenance_data: MaintenanceCreate, user_id: str = Depends(get_current_user)):
+async def create_maintenance(maintenance_data: MaintenanceCreate, current_user: dict = Depends(get_current_user)):
+    user_id = current_user["user_id"]
     # Verify vehicle belongs to user
     vehicle = await db.vehicles.find_one({"id": maintenance_data.vehicle_id, "user_id": user_id})
     if not vehicle:
@@ -649,7 +651,8 @@ async def create_maintenance(maintenance_data: MaintenanceCreate, user_id: str =
     return maintenance
 
 @api_router.get("/maintenance/vehicle/{vehicle_id}", response_model=List[MaintenanceRecord])
-async def get_maintenance_records(vehicle_id: str, user_id: str = Depends(get_current_user)):
+async def get_maintenance_records(vehicle_id: str, current_user: dict = Depends(get_current_user)):
+    user_id = current_user["user_id"]
     # Verify vehicle belongs to user
     vehicle = await db.vehicles.find_one({"id": vehicle_id, "user_id": user_id})
     if not vehicle:
@@ -667,7 +670,8 @@ async def get_maintenance_records(vehicle_id: str, user_id: str = Depends(get_cu
     return records
 
 @api_router.put("/maintenance/{maintenance_id}", response_model=MaintenanceRecord)
-async def update_maintenance(maintenance_id: str, maintenance_data: MaintenanceUpdate, user_id: str = Depends(get_current_user)):
+async def update_maintenance(maintenance_id: str, maintenance_data: MaintenanceUpdate, current_user: dict = Depends(get_current_user)):
+    user_id = current_user["user_id"]
     # Find maintenance record
     maintenance = await db.maintenance_records.find_one({"id": maintenance_id})
     if not maintenance:
@@ -699,7 +703,8 @@ async def update_maintenance(maintenance_id: str, maintenance_data: MaintenanceU
     return updated_maintenance
 
 @api_router.delete("/maintenance/{maintenance_id}")
-async def delete_maintenance(maintenance_id: str, user_id: str = Depends(get_current_user)):
+async def delete_maintenance(maintenance_id: str, current_user: dict = Depends(get_current_user)):
+    user_id = current_user["user_id"]
     # Find maintenance record
     maintenance = await db.maintenance_records.find_one({"id": maintenance_id})
     if not maintenance:
@@ -717,7 +722,7 @@ async def delete_maintenance(maintenance_id: str, user_id: str = Depends(get_cur
     return {"message": "Bakım kaydı silindi"}
 
 @api_router.get("/maintenance/reminders", response_model=List[ReminderResponse])
-async def get_reminders(user_id: str = Depends(get_current_user)):
+async def get_reminders(current_user: dict = Depends(get_current_user)):
     vehicles = await db.vehicles.find({"user_id": user_id}, {"_id": 0}).to_list(1000)
     reminders = []
     
