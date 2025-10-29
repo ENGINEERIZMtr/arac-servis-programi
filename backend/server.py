@@ -723,6 +723,7 @@ async def delete_maintenance(maintenance_id: str, current_user: dict = Depends(g
 
 @api_router.get("/maintenance/reminders", response_model=List[ReminderResponse])
 async def get_reminders(current_user: dict = Depends(get_current_user)):
+    user_id = current_user["user_id"]
     vehicles = await db.vehicles.find({"user_id": user_id}, {"_id": 0}).to_list(1000)
     reminders = []
     
