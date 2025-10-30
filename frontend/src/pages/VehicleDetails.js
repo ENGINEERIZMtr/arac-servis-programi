@@ -49,7 +49,7 @@ const VehicleDetails = ({ onLogout }) => {
       // Set current km as default for maintenance
       setNewMaintenance(prev => ({ 
         ...prev, 
-        km_at_maintenance: response.data.current_km 
+        km_at_maintenance: String(response.data.current_km || '')
       }));
     } catch (error) {
       toast.error('Araç bilgileri yüklenemedi');
