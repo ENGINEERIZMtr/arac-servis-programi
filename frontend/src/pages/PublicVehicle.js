@@ -76,19 +76,6 @@ const PublicVehicle = () => {
 
       {/* Main Content */}
       <main className="max-w-4xl mx-auto px-4 py-8">
-        {/* Contact Button */}
-        <div className="mb-8">
-          <a href={`tel:${vehicleData.service_phone || '+905392486466'}`}>
-            <Button
-              className="w-full bg-orange-500 hover:bg-orange-600 text-white py-6 text-lg font-bold"
-              data-testid="call-service-button"
-            >
-              <Phone className="w-5 h-5 mr-2" />
-              Servisi Ara {vehicleData.service_name || 'Tuncer Oto'}
-            </Button>
-          </a>
-        </div>
-
         {/* Maintenance Records */}
         <h3 className="text-2xl font-bold text-white mb-6" style={{ fontFamily: 'Space Grotesk' }}>
           Bakım Geçmişi
