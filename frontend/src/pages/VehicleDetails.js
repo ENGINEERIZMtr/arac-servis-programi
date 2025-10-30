@@ -530,16 +530,6 @@ const VehicleDetails = ({ onLogout }) => {
               <div className="flex justify-center mb-4">
                 <QRCodeReact value={qrData.qr_url} size={200} />
               </div>
-              <div className="text-center">
-                <a
-                  href="tel:+905392486466"
-                  className="inline-flex items-center gap-2 text-orange-600 hover:text-orange-700 font-bold text-lg"
-                >
-                  <Phone className="w-5 h-5" />
-                  SERVISI ARA TUNCER OTO
-                </a>
-                <p className="text-slate-500 text-xs mt-2">+90 539 248 64 66</p>
-              </div>
             </div>
           )}
           <DialogFooter className="gap-2">
