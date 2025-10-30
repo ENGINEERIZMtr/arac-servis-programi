@@ -258,7 +258,10 @@ const VehicleDetails = ({ onLogout }) => {
               <Input
                 type="number"
                 value={newMaintenance.km_at_maintenance}
-                onChange={(e) => setNewMaintenance({ ...newMaintenance, km_at_maintenance: e.target.value })}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setNewMaintenance(prev => ({ ...prev, km_at_maintenance: val }));
+                }}
                 className="bg-slate-700/50 border-slate-600"
                 min="0"
                 data-testid="maintenance-km-input"
@@ -270,7 +273,10 @@ const VehicleDetails = ({ onLogout }) => {
               <Input
                 type="number"
                 value={newMaintenance.labor_cost}
-                onChange={(e) => setNewMaintenance({ ...newMaintenance, labor_cost: e.target.value })}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setNewMaintenance(prev => ({ ...prev, labor_cost: val }));
+                }}
                 className="bg-slate-700/50 border-slate-600"
                 min="0"
                 step="0.01"
@@ -284,7 +290,10 @@ const VehicleDetails = ({ onLogout }) => {
             <Input
               type="text"
               value={newMaintenance.performed_by}
-              onChange={(e) => setNewMaintenance({ ...newMaintenance, performed_by: e.target.value })}
+              onChange={(e) => {
+                const val = e.target.value;
+                setNewMaintenance(prev => ({ ...prev, performed_by: val }));
+              }}
               className="bg-slate-700/50 border-slate-600"
               placeholder="Teknisyen adı veya servis sorumlusu"
               required
@@ -316,7 +325,10 @@ const VehicleDetails = ({ onLogout }) => {
             <Label>Notlar (Opsiyonel)</Label>
             <Textarea
               value={newMaintenance.notes}
-              onChange={(e) => setNewMaintenance({ ...newMaintenance, notes: e.target.value })}
+              onChange={(e) => {
+                const val = e.target.value;
+                setNewMaintenance(prev => ({ ...prev, notes: val }));
+              }}
               className="bg-slate-700/50 border-slate-600"
               rows={3}
               placeholder="Ek notlarınız..."
