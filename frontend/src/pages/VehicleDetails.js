@@ -91,23 +91,6 @@ const VehicleDetails = ({ onLogout }) => {
     );
   };
 
-  // Simple handlers - no object spread
-  const handleKmChange = useCallback((e) => {
-    setMaintenanceKm(e.target.value);
-  }, []);
-
-  const handleCostChange = useCallback((e) => {
-    setMaintenanceCost(e.target.value);
-  }, []);
-
-  const handlePerformedByChange = useCallback((e) => {
-    setMaintenancePerformedBy(e.target.value);
-  }, []);
-
-  const handleNotesChange = useCallback((e) => {
-    setMaintenanceNotes(e.target.value);
-  }, []);
-
   const handleAddMaintenance = async () => {
     if (!maintenanceKm) {
       toast.error('Kilometre bilgisi zorunludur');
