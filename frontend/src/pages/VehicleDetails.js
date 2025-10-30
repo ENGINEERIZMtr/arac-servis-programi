@@ -109,12 +109,12 @@ const VehicleDetails = ({ onLogout }) => {
   }, []);
 
   const handleAddMaintenance = async () => {
-    if (!newMaintenance.km_at_maintenance) {
+    if (!maintenanceKm) {
       toast.error('Kilometre bilgisi zorunludur');
       return;
     }
 
-    if (!newMaintenance.performed_by || newMaintenance.performed_by.trim() === '') {
+    if (!maintenancePerformedBy || maintenancePerformedBy.trim() === '') {
       toast.error('Bakım ve Kontrolü Sağlayan Kişi zorunludur');
       return;
     }
@@ -123,22 +123,21 @@ const VehicleDetails = ({ onLogout }) => {
     try {
       await axios.post(`${API}/maintenance`, {
         vehicle_id: vehicleId,
-        km_at_maintenance: parseInt(newMaintenance.km_at_maintenance),
+        km_at_maintenance: parseInt(maintenanceKm),
         operations: selectedOperations,
-        labor_cost: parseFloat(newMaintenance.labor_cost) || 0,
-        performed_by: newMaintenance.performed_by.trim(),
-        notes: newMaintenance.notes || null,
+        labor_cost: parseFloat(maintenanceCost) || 0,
+        performed_by: maintenancePerformedBy.trim(),
+        notes: maintenanceNotes || null,
       });
 
       toast.success('Bakım kaydı eklendi');
       setShowAddMaintenance(false);
       setSelectedOperations([]);
-      setNewMaintenance({
-        km_at_maintenance: '',
-        labor_cost: '',
-        performed_by: '',
-        notes: '',
-      });
+      // Reset separate states
+      setMaintenanceKm('');
+      setMaintenanceCost('');
+      setMaintenancePerformedBy('');
+      setMaintenanceNotes('');
       fetchVehicle();
       fetchMaintenanceRecords();
     } catch (error) {
