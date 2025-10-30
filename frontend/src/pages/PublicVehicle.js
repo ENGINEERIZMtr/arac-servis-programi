@@ -76,6 +76,33 @@ const PublicVehicle = () => {
 
       {/* Main Content */}
       <main className="max-w-4xl mx-auto px-4 py-8">
+        {/* Service Contact Section */}
+        {(vehicleData.service_phone || vehicleData.service_name) && (
+          <div className="mb-8">
+            {/* Service Name */}
+            {vehicleData.service_name && (
+              <div className="text-center mb-3">
+                <p className="text-orange-400 font-semibold text-lg">
+                  {vehicleData.service_name}
+                </p>
+              </div>
+            )}
+            
+            {/* Call Service Button */}
+            {vehicleData.service_phone && (
+              <a href={`tel:${vehicleData.service_phone}`}>
+                <Button
+                  className="w-full bg-orange-500 hover:bg-orange-600 text-white py-6 text-lg font-bold"
+                  data-testid="call-service-button"
+                >
+                  <Phone className="w-5 h-5 mr-2" />
+                  Servisi Ara
+                </Button>
+              </a>
+            )}
+          </div>
+        )}
+
         {/* Maintenance Records */}
         <h3 className="text-2xl font-bold text-white mb-6" style={{ fontFamily: 'Space Grotesk' }}>
           Bakım Geçmişi
