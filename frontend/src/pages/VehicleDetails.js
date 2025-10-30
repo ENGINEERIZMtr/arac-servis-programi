@@ -91,6 +91,27 @@ const VehicleDetails = ({ onLogout }) => {
     );
   };
 
+  // Memoized input handlers for better performance
+  const handleKmChange = useCallback((e) => {
+    const val = e.target.value;
+    setNewMaintenance(prev => ({ ...prev, km_at_maintenance: val }));
+  }, []);
+
+  const handleCostChange = useCallback((e) => {
+    const val = e.target.value;
+    setNewMaintenance(prev => ({ ...prev, labor_cost: val }));
+  }, []);
+
+  const handlePerformedByChange = useCallback((e) => {
+    const val = e.target.value;
+    setNewMaintenance(prev => ({ ...prev, performed_by: val }));
+  }, []);
+
+  const handleNotesChange = useCallback((e) => {
+    const val = e.target.value;
+    setNewMaintenance(prev => ({ ...prev, notes: val }));
+  }, []);
+
   const handleAddMaintenance = async () => {
     if (!newMaintenance.km_at_maintenance) {
       toast.error('Kilometre bilgisi zorunludur');
