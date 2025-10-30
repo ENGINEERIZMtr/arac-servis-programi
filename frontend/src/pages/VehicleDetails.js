@@ -30,8 +30,8 @@ const VehicleDetails = ({ onLogout }) => {
   const [selectedOperations, setSelectedOperations] = useState([]);
   const [editingRecord, setEditingRecord] = useState(null);
   const [newMaintenance, setNewMaintenance] = useState({
-    km_at_maintenance: 0,
-    labor_cost: 0,
+    km_at_maintenance: '',
+    labor_cost: '',
     performed_by: '',
     notes: '',
   });
