@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ArrowLeft, Plus, QrCode, Share2, Wrench, Trash2, Printer, Phone, Edit } from 'lucide-react';
+import { ArrowLeft, Plus, QrCode, Share2, Wrench, Trash2, Printer, Edit } from 'lucide-react';
 import QRCodeReact from 'react-qr-code';
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
