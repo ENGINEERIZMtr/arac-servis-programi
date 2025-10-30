@@ -4,7 +4,7 @@ import { API } from '@/App';
 import { useParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Car, Phone, Wrench, Calendar, DollarSign } from 'lucide-react';
+import { Car, Wrench, Calendar, DollarSign } from 'lucide-react';
 
 const PublicVehicle = () => {
   const { qrToken } = useParams();
