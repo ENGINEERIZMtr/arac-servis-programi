@@ -29,12 +29,12 @@ const VehicleDetails = ({ onLogout }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [selectedOperations, setSelectedOperations] = useState([]);
   const [editingRecord, setEditingRecord] = useState(null);
-  
-  // Separate state for each field to avoid object spread issues
-  const [maintenanceKm, setMaintenanceKm] = useState('');
-  const [maintenanceCost, setMaintenanceCost] = useState('');
-  const [maintenancePerformedBy, setMaintenancePerformedBy] = useState('');
-  const [maintenanceNotes, setMaintenanceNotes] = useState('');
+  const [newMaintenance, setNewMaintenance] = useState({
+    km_at_maintenance: '',
+    labor_cost: '',
+    performed_by: '',
+    notes: '',
+  });
 
   useEffect(() => {
     fetchVehicle();
