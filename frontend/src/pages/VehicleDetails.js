@@ -257,14 +257,8 @@ const VehicleDetails = ({ onLogout }) => {
               <Label>Kilometre *</Label>
               <Input
                 type="number"
-                value={newMaintenance.km_at_maintenance || ''}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  setNewMaintenance({ 
-                    ...newMaintenance, 
-                    km_at_maintenance: value === '' ? 0 : Number(value) 
-                  });
-                }}
+                value={newMaintenance.km_at_maintenance}
+                onChange={(e) => setNewMaintenance({ ...newMaintenance, km_at_maintenance: e.target.value })}
                 className="bg-slate-700/50 border-slate-600"
                 min="0"
                 data-testid="maintenance-km-input"
@@ -275,14 +269,8 @@ const VehicleDetails = ({ onLogout }) => {
               <Label>İşçilik Maliyeti (₺) *</Label>
               <Input
                 type="number"
-                value={newMaintenance.labor_cost || ''}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  setNewMaintenance({ 
-                    ...newMaintenance, 
-                    labor_cost: value === '' ? 0 : Number(value) 
-                  });
-                }}
+                value={newMaintenance.labor_cost}
+                onChange={(e) => setNewMaintenance({ ...newMaintenance, labor_cost: e.target.value })}
                 className="bg-slate-700/50 border-slate-600"
                 min="0"
                 step="0.01"
