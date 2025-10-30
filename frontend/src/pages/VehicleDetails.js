@@ -257,10 +257,24 @@ const VehicleDetails = ({ onLogout }) => {
               <Label>Kilometre *</Label>
               <Input
                 type="number"
-                value={newMaintenance.km_at_maintenance === 0 ? '' : newMaintenance.km_at_maintenance}
+                value={newMaintenance.km_at_maintenance || ''}
                 onChange={(e) => {
-                  const value = e.target.value === '' ? 0 : parseInt(e.target.value) || 0;
-                  setNewMaintenance({ ...newMaintenance, km_at_maintenance: value });
+                  const value = e.target.value;
+                  setNewMaintenance({ 
+                    ...newMaintenance, 
+                    km_at_maintenance: value === '' ? 0 : Number(value) 
+                  });
+                }}
+                onKeyDown={(e) => {
+                  // Allow: backspace, delete, tab, escape, enter
+                  if ([46, 8, 9, 27, 13].indexOf(e.keyCode) !== -1 ||
+                      // Allow: Ctrl+A, Ctrl+C, Ctrl+V, Ctrl+X
+                      (e.keyCode === 65 && e.ctrlKey === true) ||
+                      (e.keyCode === 67 && e.ctrlKey === true) ||
+                      (e.keyCode === 86 && e.ctrlKey === true) ||
+                      (e.keyCode === 88 && e.ctrlKey === true)) {
+                    return;
+                  }
                 }}
                 className="bg-slate-700/50 border-slate-600"
                 min="0"
@@ -274,10 +288,13 @@ const VehicleDetails = ({ onLogout }) => {
               <Label>İşçilik Maliyeti (₺) *</Label>
               <Input
                 type="number"
-                value={newMaintenance.labor_cost === 0 ? '' : newMaintenance.labor_cost}
+                value={newMaintenance.labor_cost || ''}
                 onChange={(e) => {
-                  const value = e.target.value === '' ? 0 : parseFloat(e.target.value) || 0;
-                  setNewMaintenance({ ...newMaintenance, labor_cost: value });
+                  const value = e.target.value;
+                  setNewMaintenance({ 
+                    ...newMaintenance, 
+                    labor_cost: value === '' ? 0 : Number(value) 
+                  });
                 }}
                 className="bg-slate-700/50 border-slate-600"
                 min="0"
