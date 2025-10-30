@@ -166,8 +166,8 @@ const VehicleDetails = ({ onLogout }) => {
       setEditingRecord(null);
       setSelectedOperations([]);
       setNewMaintenance({
-        km_at_maintenance: 0,
-        labor_cost: 0,
+        km_at_maintenance: '',
+        labor_cost: '',
         performed_by: '',
         notes: '',
       });
