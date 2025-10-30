@@ -1246,28 +1246,6 @@ const Dashboard = ({ onLogout }) => {
                 data-testid="chassis-no-input"
               />
             </div>
-            <div className="space-y-2">
-              <Label>Servis İsmi</Label>
-              <Input
-                type="text"
-                value={newVehicle.service_name}
-                onChange={(e) => setNewVehicle({ ...newVehicle, service_name: e.target.value })}
-                className="bg-slate-700/50 border-slate-600"
-                placeholder="Örn: Tuncer Oto"
-                data-testid="service-name-input"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Mevcut Kilometre</Label>
-              <Input
-                type="number"
-                value={newVehicle.current_km}
-                onChange={(e) => setNewVehicle({ ...newVehicle, current_km: parseInt(e.target.value) })}
-                className="bg-slate-700/50 border-slate-600"
-                min="0"
-                data-testid="current-km-input"
-              />
-            </div>
           </div>
           <DialogFooter>
             <Button
