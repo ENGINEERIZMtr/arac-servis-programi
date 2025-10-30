@@ -91,25 +91,21 @@ const VehicleDetails = ({ onLogout }) => {
     );
   };
 
-  // Memoized input handlers for better performance
+  // Simple handlers - no object spread
   const handleKmChange = useCallback((e) => {
-    const val = e.target.value;
-    setNewMaintenance(prev => ({ ...prev, km_at_maintenance: val }));
+    setMaintenanceKm(e.target.value);
   }, []);
 
   const handleCostChange = useCallback((e) => {
-    const val = e.target.value;
-    setNewMaintenance(prev => ({ ...prev, labor_cost: val }));
+    setMaintenanceCost(e.target.value);
   }, []);
 
   const handlePerformedByChange = useCallback((e) => {
-    const val = e.target.value;
-    setNewMaintenance(prev => ({ ...prev, performed_by: val }));
+    setMaintenancePerformedBy(e.target.value);
   }, []);
 
   const handleNotesChange = useCallback((e) => {
-    const val = e.target.value;
-    setNewMaintenance(prev => ({ ...prev, notes: val }));
+    setMaintenanceNotes(e.target.value);
   }, []);
 
   const handleAddMaintenance = async () => {
