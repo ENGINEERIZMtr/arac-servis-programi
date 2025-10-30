@@ -276,11 +276,11 @@ const VehicleDetails = ({ onLogout }) => {
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>Kilometre *</Label>
-              <Input
+              <input
                 type="number"
                 value={newMaintenance.km_at_maintenance}
                 onChange={handleKmChange}
-                className="bg-slate-700/50 border-slate-600"
+                className="flex h-9 w-full rounded-md border border-slate-600 bg-slate-700/50 px-3 py-1 text-base shadow-sm text-white placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-orange-500 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
                 min="0"
                 data-testid="maintenance-km-input"
               />
@@ -288,11 +288,11 @@ const VehicleDetails = ({ onLogout }) => {
             </div>
             <div className="space-y-2">
               <Label>İşçilik Maliyeti (₺) *</Label>
-              <Input
+              <input
                 type="number"
                 value={newMaintenance.labor_cost}
                 onChange={handleCostChange}
-                className="bg-slate-700/50 border-slate-600"
+                className="flex h-9 w-full rounded-md border border-slate-600 bg-slate-700/50 px-3 py-1 text-base shadow-sm text-white placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-orange-500 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
                 min="0"
                 step="0.01"
                 placeholder="0.00"
@@ -302,11 +302,11 @@ const VehicleDetails = ({ onLogout }) => {
           </div>
           <div className="space-y-2">
             <Label>Bakım ve Kontrolü Sağlayan Kişi *</Label>
-            <Input
+            <input
               type="text"
               value={newMaintenance.performed_by}
               onChange={handlePerformedByChange}
-              className="bg-slate-700/50 border-slate-600"
+              className="flex h-9 w-full rounded-md border border-slate-600 bg-slate-700/50 px-3 py-1 text-base shadow-sm text-white placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-orange-500 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
               placeholder="Teknisyen adı veya servis sorumlusu"
               required
               data-testid="maintenance-performed-by-input"
@@ -335,10 +335,10 @@ const VehicleDetails = ({ onLogout }) => {
           </div>
           <div className="space-y-2">
             <Label>Notlar (Opsiyonel)</Label>
-            <Textarea
+            <textarea
               value={newMaintenance.notes}
               onChange={handleNotesChange}
-              className="bg-slate-700/50 border-slate-600"
+              className="flex min-h-[80px] w-full rounded-md border border-slate-600 bg-slate-700/50 px-3 py-2 text-base shadow-sm text-white placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-orange-500 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
               rows={3}
               placeholder="Ek notlarınız..."
               data-testid="maintenance-notes-input"
