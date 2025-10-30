@@ -265,21 +265,8 @@ const VehicleDetails = ({ onLogout }) => {
                     km_at_maintenance: value === '' ? 0 : Number(value) 
                   });
                 }}
-                onKeyDown={(e) => {
-                  // Allow: backspace, delete, tab, escape, enter
-                  if ([46, 8, 9, 27, 13].indexOf(e.keyCode) !== -1 ||
-                      // Allow: Ctrl+A, Ctrl+C, Ctrl+V, Ctrl+X
-                      (e.keyCode === 65 && e.ctrlKey === true) ||
-                      (e.keyCode === 67 && e.ctrlKey === true) ||
-                      (e.keyCode === 86 && e.ctrlKey === true) ||
-                      (e.keyCode === 88 && e.ctrlKey === true)) {
-                    return;
-                  }
-                }}
                 className="bg-slate-700/50 border-slate-600"
                 min="0"
-                tabIndex={1}
-                autoComplete="off"
                 data-testid="maintenance-km-input"
               />
               <p className="text-xs text-slate-500">Bakım yapıldığı andaki kilometre</p>
@@ -300,8 +287,6 @@ const VehicleDetails = ({ onLogout }) => {
                 min="0"
                 step="0.01"
                 placeholder="0.00"
-                tabIndex={2}
-                autoComplete="off"
                 data-testid="maintenance-cost-input"
               />
             </div>
@@ -315,22 +300,19 @@ const VehicleDetails = ({ onLogout }) => {
               className="bg-slate-700/50 border-slate-600"
               placeholder="Teknisyen adı veya servis sorumlusu"
               required
-              tabIndex={3}
-              autoComplete="off"
               data-testid="maintenance-performed-by-input"
             />
           </div>
           <div className="space-y-2">
             <Label>Yapılan İşlemler (birden fazla seçebilirsiniz)</Label>
             <div className="grid grid-cols-2 gap-2 max-h-60 overflow-y-auto p-3 bg-slate-700/30 rounded-lg border border-slate-600">
-              {maintenanceOperations.map((operation, index) => (
+              {maintenanceOperations.map((operation) => (
                 <div key={operation} className="flex items-center space-x-2">
                   <Checkbox
                     id={operation}
                     checked={selectedOperations.includes(operation)}
                     onCheckedChange={() => handleOperationToggle(operation)}
                     className="border-slate-500"
-                    tabIndex={4 + index}
                   />
                   <label
                     htmlFor={operation}
@@ -350,8 +332,6 @@ const VehicleDetails = ({ onLogout }) => {
               className="bg-slate-700/50 border-slate-600"
               rows={3}
               placeholder="Ek notlarınız..."
-              tabIndex={100}
-              autoComplete="off"
               data-testid="maintenance-notes-input"
             />
           </div>
