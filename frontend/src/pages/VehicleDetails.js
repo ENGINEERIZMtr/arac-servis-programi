@@ -274,7 +274,7 @@ const VehicleDetails = ({ onLogout }) => {
               <Label>Kilometre *</Label>
               <input
                 type="number"
-                value={newMaintenance.km_at_maintenance}
+                value={maintenanceKm}
                 onChange={handleKmChange}
                 className="flex h-9 w-full rounded-md border border-slate-600 bg-slate-700/50 px-3 py-1 text-base shadow-sm text-white placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-orange-500 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
                 min="0"
@@ -286,7 +286,7 @@ const VehicleDetails = ({ onLogout }) => {
               <Label>İşçilik Maliyeti (₺) *</Label>
               <input
                 type="number"
-                value={newMaintenance.labor_cost}
+                value={maintenanceCost}
                 onChange={handleCostChange}
                 className="flex h-9 w-full rounded-md border border-slate-600 bg-slate-700/50 px-3 py-1 text-base shadow-sm text-white placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-orange-500 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
                 min="0"
@@ -300,7 +300,7 @@ const VehicleDetails = ({ onLogout }) => {
             <Label>Bakım ve Kontrolü Sağlayan Kişi *</Label>
             <input
               type="text"
-              value={newMaintenance.performed_by}
+              value={maintenancePerformedBy}
               onChange={handlePerformedByChange}
               className="flex h-9 w-full rounded-md border border-slate-600 bg-slate-700/50 px-3 py-1 text-base shadow-sm text-white placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-orange-500 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
               placeholder="Teknisyen adı veya servis sorumlusu"
@@ -332,7 +332,7 @@ const VehicleDetails = ({ onLogout }) => {
           <div className="space-y-2">
             <Label>Notlar (Opsiyonel)</Label>
             <textarea
-              value={newMaintenance.notes}
+              value={maintenanceNotes}
               onChange={handleNotesChange}
               className="flex min-h-[80px] w-full rounded-md border border-slate-600 bg-slate-700/50 px-3 py-2 text-base shadow-sm text-white placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-orange-500 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
               rows={3}
